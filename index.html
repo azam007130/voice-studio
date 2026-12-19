@@ -38,7 +38,7 @@ button{display:block;width:100%;margin:0;padding:.3rem 0;font:600 min(.95rem,2.5
 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem}
 .sbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem}
 button:disabled{opacity:.4;cursor:default}
-#sWave{cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+#sWave,#wave{cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 .credit{margin:0;text-align:center;color:var(--dim);font:500 .75rem/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.01em}
 button:focus-visible,input:focus-visible{outline:3px solid var(--wave)}
 .sec button[aria-pressed="true"]{background:var(--wave);border-color:var(--wave);color:#06201d}
@@ -74,7 +74,7 @@ let began=0,ctx=null,an=null,loopOn=false,sLoopOn=false;
 const RATE=48000,player=new Audio();
 let clips=[],url='',recorder=null,stream=null,active=false,session=0,busy=false;
 const say=t=>$('status').textContent=t;
-const count=()=>clips.length+(clips.length===1?' recording':' recordings')+' saved.';
+const count=()=>V_READY;
 function ui(){
   const on=!!recorder;
   rec.textContent=on?'Stop recording':'Record';rec.classList.toggle('on',on);rec.disabled=busy||sBusy||!!sRec;
@@ -84,7 +84,7 @@ function ui(){
   seek.disabled=on||busy||!clips.length;
   sUi();
 }
-function stopPlay(){if(active){active=false;player.pause();player.currentTime=0}}
+function stopPlay(){if(active){active=false;player.pause();player.currentTime=vRange().a}}
 function release(){if(ctx){ctx.close();ctx=an=null}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
 function toWav(list){
   const n=list.reduce((a,c)=>a+c.length,0),v=new DataView(new ArrayBuffer(44+n*2));
@@ -120,7 +120,7 @@ rec.onclick=async()=>{
         const data=await new Blob(parts,{type:r.mimeType}).arrayBuffer();
         const audio=await new OfflineAudioContext(1,1,RATE).decodeAudioData(data);
         if(mine!==session)return;
-        clips=[audio.getChannelData(0)];load();say(count());
+        clips=[audio.getChannelData(0)];load();vCropReset();say(count());
       }catch(e){
         if(mine!==session)return;
         say('That recording couldn’t be saved. Please try again.');
@@ -135,7 +135,7 @@ rec.onclick=async()=>{
   }
 };
 function start(){
-  player.loop=loopOn;
+  player.loop=loopOn&&!vCropOn();
   player.play().then(()=>{if(active){ui();say('Playing…')}}).catch(e=>{
     if(e.name==='AbortError')return;
     active=false;ui();say('Playback failed. Press Play/Pause to try again.');
@@ -149,18 +149,21 @@ play.onclick=()=>{
     ui();
   }else{
     active=true;
-    if(player.ended)player.currentTime=0;
+    {const r=vRange();if(player.ended||player.currentTime<r.a||player.currentTime>=r.b-0.02)player.currentTime=r.a}
     start();
     ui();
   }
 };
-loop.onclick=()=>{loopOn=!loopOn;player.loop=loopOn;loop.setAttribute('aria-pressed',loopOn);loop.closest('.sec').classList.toggle('looping',loopOn)};
-player.onended=()=>{active=false;player.currentTime=0;ui();say(count())};
+loop.onclick=()=>{loopOn=!loopOn;player.loop=loopOn&&!vCropOn();loop.setAttribute('aria-pressed',loopOn);loop.closest('.sec').classList.toggle('looping',loopOn)};
+player.onended=()=>{
+  if(active&&loopOn&&vCropOn()){player.currentTime=vRange().a;player.play().catch(()=>{});return}
+  active=false;player.currentTime=vRange().a;ui();say(count());
+};
 clr.onclick=()=>{
   session++;stopPlay();
   if(recorder&&recorder.state!=='inactive')recorder.stop();
   recorder=null;busy=false;release();
-  clips=[];load();
+  clips=[];load();vCropReset();
   ui();say('All recordings deleted. Press Record or hit K to start.');
 };
 seek.oninput=()=>{player.currentTime=+seek.value};
@@ -198,11 +201,12 @@ function drawWave(c,data,live){
 const liveOr=(an,clip)=>{if(!an)return clip;const d=new Float32Array(an.fftSize);an.getFloatTimeDomainData(d);return d};
 const clock=t=>mmss(t)+'.'+Math.floor(t*10%10);
 function frame(){
-  const d=clips.length?clips[0].length/RATE:0,t=d?player.currentTime:0;
-  $('time').textContent=clock(recorder?(performance.now()-began)/1000:t);
-  $('pos').textContent=mmss(t);$('dur').textContent=mmss(d);
-  seek.max=d||1;seek.value=t;
+  const d=clips.length?clips[0].length/RATE:0,t=d?player.currentTime:0,vr=vRange();vCheckEnd();
+  $('time').textContent=clock(recorder?(performance.now()-began)/1000:Math.max(0,t-vr.a));
+  $('pos').textContent=mmss(Math.max(0,t-vr.a));$('dur').textContent=mmss(vr.b-vr.a);
+  seek.min=vr.a;seek.max=vr.b||1;seek.value=t;
   drawWave(cv,liveOr(an,clips[0]),!!an);
+  if(clips.length&&!an)drawVCrop();
   const sr=sRange(),st=sClip?Math.max(0,sPlayer.currentTime-sr.a):0;sCheckEnd();
   $('sTime').textContent=clock(sRec?(performance.now()-sBegan)/1000:st);
   drawWave(sCv,liveOr(sAn,sClip),!!sAn);
@@ -382,6 +386,65 @@ const sUp=()=>{sDrag=null};
 sCv.addEventListener('pointerup',sUp);sCv.addEventListener('pointercancel',sUp);
 sCv.addEventListener('dblclick',()=>{if(sClip&&!sRec){sStartT=sEndT=null;sDrag=null;sMarksChanged()}});
 $('yr').textContent=new Date().getFullYear();
+
+// ---- Start / End points for the voice recording: tap or click the waveform
+const V_READY='Tap waveform to set Start/End · double-tap to clear';
+let vStartT=null,vEndT=null,vDrag=null;
+const vDur=()=>clips.length?clips[0].length/RATE:0;
+function vRange(){
+  const d=vDur(),a=vStartT==null?0:vStartT,b=vEndT==null?d:Math.min(vEndT,d);
+  return(d>0&&a<b&&a<d)?{a,b,valid:true}:{a:0,b:d,valid:false};
+}
+const vCropOn=()=>(vStartT!=null||vEndT!=null)&&vRange().valid;
+function vMarksChanged(){
+  player.loop=loopOn&&!vCropOn();
+  if(clips.length){const r=vRange();if(!active||player.currentTime<r.a||player.currentTime>=r.b)player.currentTime=r.a}
+}
+function vCropReset(){vStartT=vEndT=null;vDrag=null;player.loop=loopOn}
+function vCheckEnd(){
+  if(!active||player.paused||!vCropOn())return;
+  const r=vRange();
+  if(player.currentTime>=r.b-0.015){
+    if(loopOn)player.currentTime=r.a;
+    else{player.pause();active=false;player.currentTime=r.a;ui();say(V_READY)}
+  }
+}
+player.addEventListener('timeupdate',vCheckEnd);
+function drawVCrop(){
+  const d=vDur();
+  if(!d||(vStartT==null&&vEndT==null))return;
+  const r=vRange(),w=cv.width,h=cv.height,g=cv.getContext('2d');
+  const xs=(vStartT==null?0:vStartT)/d*w,xe=(vEndT==null?d:Math.min(vEndT,d))/d*w;
+  if(r.valid){g.fillStyle='rgba(13,20,24,.62)';g.fillRect(0,0,xs,h);g.fillRect(xe,0,w-xe,h)}
+  const mark=(x,c)=>{g.fillStyle=c;g.fillRect(Math.min(w-2,Math.max(0,x-1)),0,2,h);g.beginPath();g.arc(Math.min(w-5,Math.max(5,x)),5,5,0,7);g.fill()};
+  if(vStartT!=null)mark(xs,'#e8f0f2');
+  if(vEndT!=null&&vEndT<d)mark(xe,'#fbbf24');
+}
+const vTimeAt=ev=>{const r=cv.getBoundingClientRect();return Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width))*vDur()};
+function vMove(t){
+  const d=vDur(),MIN=0.03;
+  if(vDrag==='s')vStartT=Math.max(0,Math.min(t,(vEndT==null?d:vEndT)-MIN));
+  else if(vDrag==='e')vEndT=Math.min(d,Math.max(t,(vStartT==null?0:vStartT)+MIN));
+  vMarksChanged();
+}
+cv.addEventListener('pointerdown',ev=>{
+  if(!clips.length||recorder||busy)return;
+  ev.preventDefault();
+  const d=vDur(),t=vTimeAt(ev),tol=14/cv.getBoundingClientRect().width*d;
+  const near=m=>m!=null&&Math.abs(m-t)<=tol;
+  if(near(vStartT)&&(!near(vEndT)||Math.abs(vStartT-t)<=Math.abs(vEndT-t)))vDrag='s';
+  else if(near(vEndT))vDrag='e';
+  else if(vStartT==null&&vEndT==null)vDrag='s';
+  else if(vEndT==null){if(t<vStartT){vEndT=vStartT;vStartT=t;vDrag='s'}else vDrag='e'}
+  else if(vStartT==null)vDrag=t<vEndT?'s':'e';
+  else vDrag=Math.abs(t-vStartT)<=Math.abs(t-vEndT)?'s':'e';
+  cv.setPointerCapture(ev.pointerId);
+  vMove(t);
+});
+cv.addEventListener('pointermove',ev=>{if(vDrag)vMove(vTimeAt(ev))});
+const vUp=()=>{vDrag=null};
+cv.addEventListener('pointerup',vUp);cv.addEventListener('pointercancel',vUp);
+cv.addEventListener('dblclick',()=>{if(clips.length&&!recorder){vStartT=vEndT=null;vDrag=null;vMarksChanged()}});
 
 const SPEEDS=[0.5,1,2];let sSpeedI=1;
 $('sSpeed').onclick=()=>{
