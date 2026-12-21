@@ -66,7 +66,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--wave)}
 <div class="sbtns"><button id="rec">Record</button><button id="play" disabled>Play/Pause</button><button id="loop" aria-pressed="false">Loop</button><button id="clear" disabled>Clear</button></div>
 <p class="keys">Voice: <kbd>K</kbd> Record · <kbd>J</kbd> Play/Pause · <kbd>L</kbd> Clear · <kbd>;</kbd> Loop<br>Sample: <kbd>I</kbd> Record · <kbd>U</kbd> Play/Pause · <kbd>O</kbd> Clear · <kbd>P</kbd> Loop</p>
 </section>
-<footer class="credit">Created by Azam using Claude.ai · <span id="yr">2026</span></footer>
+<footer class="credit">Created by Azam | Built with Claude.ai</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id),rec=$('rec'),play=$('play'),clr=$('clear'),loop=$('loop'),seek=$('seek'),cv=$('wave');
@@ -385,7 +385,6 @@ sCv.addEventListener('pointermove',ev=>{if(sDrag)sMove(sTimeAt(ev))});
 const sUp=()=>{sDrag=null};
 sCv.addEventListener('pointerup',sUp);sCv.addEventListener('pointercancel',sUp);
 sCv.addEventListener('dblclick',()=>{if(sClip&&!sRec){sStartT=sEndT=null;sDrag=null;sMarksChanged()}});
-$('yr').textContent=new Date().getFullYear();
 
 // ---- Start / End points for the voice recording: tap or click the waveform
 const V_READY='Tap waveform to set Start/End · double-tap to clear';
