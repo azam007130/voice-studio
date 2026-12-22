@@ -14,12 +14,14 @@
 *{box-sizing:border-box}
 html,body{height:100%}
 html{font-size:clamp(10px,min(1.9vh,3.4vw),17px);-webkit-text-size-adjust:100%}
-body{margin:0;padding:.5rem;background:var(--page);color:var(--ink);font:1rem/1.3 system-ui,sans-serif;overflow:auto}
-main{display:flex;flex-direction:column;gap:.6rem;height:100%;min-height:34rem;width:100%;max-width:40rem;margin:0 auto;padding:.9rem .9rem .45rem;background:var(--card);border:1px solid var(--line);border-radius:1.4rem;text-align:center}
+body{margin:0;padding:.5rem .5rem .3rem;display:flex;flex-direction:column;background:var(--page);color:var(--ink);font:1rem/1.3 system-ui,sans-serif;overflow:auto}
+main{display:flex;flex-direction:column;gap:.6rem;flex:1 1 auto;min-height:34rem;width:100%;max-width:40rem;margin:0 auto;padding:.9rem .9rem 0;background:var(--card);border:1px solid var(--line);border-radius:1.4rem;text-align:center}
 h1{margin:0;text-align:left;font-size:1.3rem;line-height:1.2}
 h2{margin:0;font-size:1rem}
 .sec{display:flex;flex-direction:column;gap:.4rem;flex:0 0 auto}
 .sec-header{display:flex;justify-content:space-between;align-items:center;gap:.5rem;min-height:1.7rem}
+.vscore{position:absolute;top:.45rem;right:.5rem;padding:.12rem .55rem;border-radius:1rem;background:rgba(13,20,24,.78);border:1px solid var(--line);color:var(--ink);font:600 .75rem/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap}
+.vscore[hidden]{display:none}
 .small-btn{width:auto;display:inline-flex;align-items:center;justify-content:center;margin:0;padding:0 .5rem;font:600 min(.95rem,2.55vw)/1 system-ui,sans-serif;height:1.7rem;min-height:0;border:1px solid var(--line);border-radius:.4rem;background:var(--panel);color:var(--dim);cursor:pointer;white-space:nowrap}
 .hbtns{display:flex;gap:.4rem}
 #sSpeed{min-width:2.8rem}
@@ -39,15 +41,20 @@ button{display:block;width:100%;margin:0;padding:.3rem 0;font:600 min(.95rem,2.5
 .sbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem}
 button:disabled{opacity:.4;cursor:default}
 #sWave,#wave{cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
-.credit{margin:auto 0 0;padding:0;text-align:center;color:var(--dim);font:500 .75rem/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.01em}
+.credit{flex:none;margin:0;padding:.1rem 0 .35rem;text-align:center;color:var(--dim);font:500 .75rem/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.01em}
 button:focus-visible,input:focus-visible{outline:3px solid var(--wave)}
 .sec button[aria-pressed="true"]{background:var(--wave);border-color:var(--wave);color:#06201d}
 #rec.on,#sRec.on{background:var(--rec);border-color:var(--rec);color:#fff}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.switch{width:auto;min-height:2.3rem;padding:.3rem .9rem;border-color:var(--wave);color:var(--wave)}
+.switch:hover{background:var(--wave);color:#06201d}
+#practice{position:fixed;left:0;top:env(safe-area-inset-top,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border:0;background:var(--page);z-index:10}
+#practice[hidden]{display:none}
 </style>
 </head>
 <body>
 <main>
-<h1>Voice Studio</h1>
+<div class="top"><h1>Voice Studio</h1><button id="goPractice" class="switch" type="button">Practice Studio</button></div>
 <section class="sec">
 <div class="sec-header">
   <h2>Record Sample</h2>
@@ -58,8 +65,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--wave)}
 <div class="sbtns"><button id="sRec">Record</button><button id="sPlay" disabled>Play/Pause</button><button id="sLoop" aria-pressed="false">Loop</button><button id="sClear" disabled>Clear</button></div>
 </section>
 <section class="sec">
-<div class="sec-header"><h2>Record Voice</h2></div>
-<div class="panel"><canvas id="wave"></canvas></div>
+<div class="sec-header"><h2>Record Voice</h2><button id="vAuto" class="small-btn" aria-pressed="true">Auto Compare</button></div>
+<div class="panel"><canvas id="wave"></canvas><div id="vScore" class="vscore" hidden></div></div>
 <div id="time" class="time">00:00.0</div><p id="status" class="msg" role="status">Press Record or hit K to start.</p>
 <input type="range" id="seek" min="0" max="1" step="0.01" value="0" aria-label="Position" disabled>
 <div class="times"><span id="pos">00:00</span><span id="dur">00:00</span></div>
@@ -68,8 +75,376 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--wave)}
 </section>
 <footer class="credit">Created by Azam | Built with Claude.ai</footer>
 </main>
+<iframe id="practice" title="Practice Studio" allow="microphone; display-capture" hidden data-src="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot;&gt;
+&lt;title&gt;Practice Studio&lt;/title&gt;
+&lt;meta name=&quot;theme-color&quot; content=&quot;#0d1418&quot;&gt;
+&lt;meta name=&quot;mobile-web-app-capable&quot; content=&quot;yes&quot;&gt;
+&lt;meta name=&quot;apple-mobile-web-app-capable&quot; content=&quot;yes&quot;&gt;
+&lt;meta name=&quot;apple-mobile-web-app-title&quot; content=&quot;Practice&quot;&gt;
+&lt;meta name=&quot;apple-mobile-web-app-status-bar-style&quot; content=&quot;black-translucent&quot;&gt;
+&lt;meta name=&quot;claude:search&quot; content=&quot;Practice Studio, a voice recorder with a waveform and timer. Record from the microphone or system audio, play back at 0.5x, 1x or 2x, loop, mark start and end points on the waveform, then save a cropped WAV file to a chosen folder. Dark theme that fits any screen.&quot;&gt;
+&lt;style&gt;
+:root{color-scheme:dark;--page:#0d1418;--card:#152026;--panel:#1b2930;--line:#2a3b43;--ink:#e8f0f2;--dim:#8ba1ab;--rec:#f43f5e;--wave:#2dd4bf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%}
+html{font-size:clamp(10px,min(1.9vh,3.4vw),17px);-webkit-text-size-adjust:100%}
+body{margin:0;padding:.5rem;background:var(--page);color:var(--ink);font:1rem/1.3 system-ui,sans-serif;overflow:auto}
+main{display:flex;flex-direction:column;gap:.6rem;min-height:100%;width:100%;max-width:40rem;margin:0 auto;padding:.9rem .9rem .45rem;background:var(--card);border:1px solid var(--line);border-radius:1.4rem;text-align:center}
+h2{margin:0;font-size:1rem}
+h1{margin:0;text-align:left;font-size:1.3rem;line-height:1.2}
+.sec{display:flex;flex-direction:column;gap:.4rem;flex:0 0 auto}
+.sec-header{display:flex;justify-content:space-between;align-items:center;gap:.5rem;min-height:1.7rem}
+.small-btn{width:auto;display:inline-flex;align-items:center;justify-content:center;margin:0;padding:0 .5rem;font:600 min(.95rem,2.55vw)/1 system-ui,sans-serif;height:1.7rem;min-height:0;border:1px solid var(--line);border-radius:.4rem;background:var(--panel);color:var(--dim);cursor:pointer;white-space:nowrap}
+.hbtns{display:flex;gap:.4rem}
+#sSpeed{min-width:2.8rem}
+.small-btn:hover{border-color:var(--wave);color:var(--ink)}
+.small-btn[aria-pressed=&quot;true&quot;]{background:var(--wave);border-color:var(--wave);color:#06201d}
+.small-btn:disabled{opacity:.4;cursor:default}
+.panel{position:relative;flex:none;height:9rem;background:var(--panel);border:1px solid var(--line);border-radius:.9rem}
+canvas{position:absolute;inset:.4rem;width:calc(100% - .8rem);height:calc(100% - .8rem)}
+.time{font-size:2.3rem;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.msg{margin:0;color:var(--dim);font-size:.9rem;line-height:1.2}
+button{display:block;width:100%;margin:0;padding:.3rem 0;font:600 min(.95rem,2.55vw)/1.2 system-ui,sans-serif;white-space:nowrap;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:.6rem;cursor:pointer;min-height:2.8rem}
+.sbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem}
+.save-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem}
+.field{width:100%;min-height:2.8rem;margin:0;padding:.3rem .6rem;font:600 min(.95rem,2.55vw)/1.2 system-ui,sans-serif;text-align:center;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:.6rem}
+button.field{overflow:hidden;text-overflow:ellipsis;color:var(--dim)}
+button.field.set{color:var(--ink)}
+button.field:disabled{cursor:default}
+.field::placeholder{color:var(--dim);opacity:1}
+.save-btn{width:min(10rem,40%);margin:0 auto}
+button:disabled{opacity:.4;cursor:default}
+#sWave{cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.credit{margin:auto 0 0;padding:0;text-align:center;color:var(--dim);font:500 .75rem/1.2 -apple-system,BlinkMacSystemFont,&quot;SF Pro Text&quot;,&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif;letter-spacing:.01em}
+button:focus-visible,input:focus-visible{outline:3px solid var(--wave)}
+.sec button[aria-pressed=&quot;true&quot;]{background:var(--wave);border-color:var(--wave);color:#06201d}
+#sRec.on{background:var(--rec);border-color:var(--rec);color:#fff}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.switch{width:auto;min-height:2.3rem;padding:.3rem .9rem;border-color:var(--wave);color:var(--wave)}
+.switch:hover{background:var(--wave);color:#06201d}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;main&gt;
+&lt;div class=&quot;top&quot;&gt;&lt;h1&gt;Practice Studio&lt;/h1&gt;&lt;button id=&quot;goVoice&quot; class=&quot;switch&quot; type=&quot;button&quot;&gt;Voice Studio&lt;/button&gt;&lt;/div&gt;
+&lt;section class=&quot;sec&quot;&gt;
+&lt;div class=&quot;sec-header&quot;&gt;
+  &lt;h2&gt;Recorder&lt;/h2&gt;
+  &lt;div class=&quot;hbtns&quot;&gt;&lt;button id=&quot;sSpeed&quot; class=&quot;small-btn&quot; aria-label=&quot;Playback speed&quot;&gt;1x&lt;/button&gt;&lt;button id=&quot;sUseMic&quot; class=&quot;small-btn&quot; aria-pressed=&quot;false&quot;&gt;Use Mic&lt;/button&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;panel&quot;&gt;&lt;canvas id=&quot;sWave&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
+&lt;div id=&quot;sTime&quot; class=&quot;time&quot;&gt;00:00.0&lt;/div&gt;&lt;p id=&quot;sStatus&quot; class=&quot;msg&quot; role=&quot;status&quot;&gt;Press Record to start.&lt;/p&gt;
+&lt;div class=&quot;sbtns&quot;&gt;&lt;button id=&quot;sRec&quot;&gt;Record&lt;/button&gt;&lt;button id=&quot;sPlay&quot; disabled&gt;Play/Pause&lt;/button&gt;&lt;button id=&quot;sLoop&quot; aria-pressed=&quot;false&quot;&gt;Loop&lt;/button&gt;&lt;button id=&quot;sClear&quot; disabled&gt;Clear&lt;/button&gt;&lt;/div&gt;
+&lt;div class=&quot;save-row&quot;&gt;&lt;button id=&quot;pathBtn&quot; class=&quot;field&quot; title=&quot;Choose a folder for this session&quot;&gt;Path&lt;/button&gt;&lt;input id=&quot;fName&quot; class=&quot;field&quot; type=&quot;text&quot; placeholder=&quot;File Name&quot; aria-label=&quot;File name&quot; autocomplete=&quot;off&quot; spellcheck=&quot;false&quot; maxlength=&quot;120&quot;&gt;&lt;/div&gt;
+&lt;button id=&quot;sSave&quot; class=&quot;save-btn&quot; disabled&gt;Save&lt;/button&gt;
+&lt;/section&gt;
+&lt;footer class=&quot;credit&quot;&gt;Created by Azam | Built with Claude.ai&lt;/footer&gt;
+&lt;/main&gt;
+&lt;script&gt;
+const $=id=&gt;document.getElementById(id);
+const RATE=48000,sCv=$(&#x27;sWave&#x27;),sPlayer=new Audio();
+let sysStream=null,sClip=null,sUrl=&#x27;&#x27;,sRec=null,sStream=null,sCtx=null,sAn=null,sBegan=0,sActive=false,sSession=0,sBusy=false,sLoopOn=false,saving=false;
+let dirHandle=null;
+const HAS_DIR=typeof window.showDirectoryPicker===&#x27;function&#x27;,usedNums=new Set();
+const sSay=t=&gt;$(&#x27;sStatus&#x27;).textContent=t;
+function ui(){
+  const on=!!sRec;
+  $(&#x27;sRec&#x27;).textContent=on?&#x27;Stop recording&#x27;:&#x27;Record&#x27;;$(&#x27;sRec&#x27;).classList.toggle(&#x27;on&#x27;,on);
+  $(&#x27;sRec&#x27;).disabled=sBusy||saving;
+  $(&#x27;sPlay&#x27;).disabled=on||sBusy||!sClip;
+  $(&#x27;sPlay&#x27;).textContent=(sActive&amp;&amp;!sPlayer.paused)?&#x27;Pause&#x27;:&#x27;Play/Pause&#x27;;
+  $(&#x27;sClear&#x27;).disabled=(!on&amp;&amp;!sBusy&amp;&amp;!sClip)||saving;
+  $(&#x27;sUseMic&#x27;).disabled=on||sBusy;
+  $(&#x27;sSave&#x27;).disabled=on||sBusy||saving||!sClip;
+}
+function toWav(list){
+  const n=list.reduce((a,c)=&gt;a+c.length,0),v=new DataView(new ArrayBuffer(44+n*2));
+  const text=(o,t)=&gt;[...t].forEach((c,i)=&gt;v.setUint8(o+i,c.charCodeAt(0)));
+  text(0,&#x27;RIFF&#x27;);v.setUint32(4,36+n*2,true);text(8,&#x27;WAVEfmt &#x27;);
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,RATE,true);v.setUint32(28,RATE*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+  text(36,&#x27;data&#x27;);v.setUint32(40,n*2,true);
+  let o=44;
+  for(const c of list)for(const x of c){v.setInt16(o,Math.max(-1,Math.min(1,x))*32767,true);o+=2}
+  return new Blob([v],{type:&#x27;audio/wav&#x27;});
+}
+const mmss=t=&gt;String(Math.floor(t/60)).padStart(2,&#x27;0&#x27;)+&#x27;:&#x27;+String(Math.floor(t%60)).padStart(2,&#x27;0&#x27;);
+function drawWave(c,data,live){
+  const w=c.width=c.clientWidth,h=c.height=c.clientHeight,g=c.getContext(&#x27;2d&#x27;);
+  g.fillStyle=getComputedStyle(c).getPropertyValue(live?&#x27;--rec&#x27;:data?&#x27;--wave&#x27;:&#x27;--line&#x27;);
+  if(!data)g.fillRect(0,h/2,w,2);
+  else for(let x=0,n=Math.max(1,Math.floor(data.length/w));x&lt;w;x+=3){
+    let m=0;for(let i=x*n;i&lt;(x+1)*n&amp;&amp;i&lt;data.length;i+=Math.ceil(n/50))m=Math.max(m,Math.abs(data[i]));
+    g.fillRect(x,h/2-m*h/2,2,Math.max(2,m*h));
+  }
+}
+const liveOr=(an,clip)=&gt;{if(!an)return clip;const d=new Float32Array(an.fftSize);an.getFloatTimeDomainData(d);return d};
+const clock=t=&gt;mmss(t)+&#x27;.&#x27;+Math.floor(t*10%10);
+function frame(){
+  const sr=sRange(),st=sClip?Math.max(0,sPlayer.currentTime-sr.a):0;sCheckEnd();
+  $(&#x27;sTime&#x27;).textContent=clock(sRec?(performance.now()-sBegan)/1000:st);
+  drawWave(sCv,liveOr(sAn,sClip),!!sAn);
+  if(sClip&amp;&amp;!sAn)drawCrop();
+  requestAnimationFrame(frame);
+}
+
+// ---- Recording and playback
+function sStop(){if(sActive){sActive=false;sPlayer.pause();sPlayer.currentTime=sRange().a}}
+function sRelease(){if(sCtx){sCtx.close();sCtx=sAn=null}if(sStream){if(sStream!==sysStream)sStream.getTracks().forEach(t=&gt;t.stop());sStream=null}}
+function sLoad(){
+  if(sUrl)URL.revokeObjectURL(sUrl);
+  sUrl=&#x27;&#x27;;
+  if(sClip){sUrl=URL.createObjectURL(toWav([sClip]));sPlayer.src=sUrl}
+  else{sPlayer.removeAttribute(&#x27;src&#x27;);sPlayer.load()}
+}
+$(&#x27;sUseMic&#x27;).onclick=()=&gt;{
+  const wasPressed=$(&#x27;sUseMic&#x27;).getAttribute(&#x27;aria-pressed&#x27;)===&#x27;true&#x27;;
+  $(&#x27;sUseMic&#x27;).setAttribute(&#x27;aria-pressed&#x27;,!wasPressed);
+};
+$(&#x27;sRec&#x27;).onclick=async()=&gt;{
+  if(sRec){sRec.stop();return}
+  sStop();sBusy=true;const mine=sSession;ui();
+  const useMic=$(&#x27;sUseMic&#x27;).getAttribute(&#x27;aria-pressed&#x27;)===&#x27;true&#x27;;
+  sSay(useMic?&#x27;Waiting for the microphone…&#x27;:&#x27;Waiting for system audio sharing…&#x27;);
+  try{
+    let s;
+    if(useMic){
+      s=await navigator.mediaDevices.getUserMedia({audio:{deviceId:&#x27;default&#x27;}}).catch(()=&gt;navigator.mediaDevices.getUserMedia({audio:true}));
+    }else{
+      if(sysStream&amp;&amp;sysStream.getAudioTracks().some(t=&gt;t.readyState===&#x27;live&#x27;))s=sysStream;
+      else{
+        const displayStream=await navigator.mediaDevices.getDisplayMedia({
+          video:{displaySurface:&quot;monitor&quot;,width:1,height:1,frameRate:1},
+          audio:{systemAudio:&quot;include&quot;}
+        }).catch(async()=&gt;await navigator.mediaDevices.getDisplayMedia({video:true,audio:true}));
+        displayStream.getVideoTracks().forEach(t=&gt;t.stop());
+        const audioTracks=displayStream.getAudioTracks();
+        if(audioTracks.length===0){
+          displayStream.getTracks().forEach(t=&gt;t.stop());
+          throw new Error(&#x27;No audio track shared&#x27;);
+        }
+        s=new MediaStream(audioTracks);
+        sysStream=s;
+        audioTracks.forEach(t=&gt;t.addEventListener(&#x27;ended&#x27;,()=&gt;{if(sysStream===s)sysStream=null}));
+      }
+    }
+    if(mine!==sSession){if(s!==sysStream)s.getTracks().forEach(t=&gt;t.stop());return}
+    if(standby){if(s!==sysStream)s.getTracks().forEach(t=&gt;t.stop());sBusy=false;ui();sSay(&#x27;Press Record to start.&#x27;);return}
+    sStream=s;
+    sCtx=new AudioContext();sAn=sCtx.createAnalyser();sCtx.createMediaStreamSource(s).connect(sAn);
+    const r=new MediaRecorder(s),parts=[];
+    r.ondataavailable=e=&gt;parts.push(e.data);
+    r.onstop=async()=&gt;{
+      if(mine!==sSession)return;
+      sRec=null;sRelease();sBusy=true;ui();sSay(&#x27;Processing…&#x27;);
+      try{
+        const data=await new Blob(parts,{type:r.mimeType}).arrayBuffer();
+        const audio=await new OfflineAudioContext(1,1,RATE).decodeAudioData(data);
+        if(mine!==sSession)return;
+        sClip=audio.getChannelData(0);sLoad();sCropReset();sSay(S_READY);
+      }catch(e){
+        if(mine!==sSession)return;
+        sSay(&#x27;That recording couldn’t be processed. Please try again.&#x27;);
+      }
+      sBusy=false;ui();
+    };
+    r.start();sRec=r;sBegan=performance.now();sBusy=false;ui();sSay(&#x27;Recording…&#x27;);
+  }catch(e){
+    if(mine!==sSession)return;
+    sBusy=false;sRelease();ui();
+    if(useMic)sSay(&#x27;The microphone couldn’t be used. Check that it’s connected and allowed for this page.&#x27;);
+    else sSay(&#x27;System audio could not be captured. Make sure to choose audio sharing when prompted.&#x27;);
+  }
+};
+$(&#x27;sPlay&#x27;).onclick=()=&gt;{
+  if(!sClip)return;
+  if(sActive&amp;&amp;!sPlayer.paused){
+    sPlayer.pause();sSay(&#x27;Paused.&#x27;);ui();
+  }else{
+    sActive=true;
+    sPlayer.loop=sLoopOn&amp;&amp;!sCropOn();
+    {const r=sRange();if(sPlayer.ended||sPlayer.currentTime&lt;r.a||sPlayer.currentTime&gt;=r.b-0.02)sPlayer.currentTime=r.a}
+    sPlayer.play().then(()=&gt;{if(sActive){ui();sSay(&#x27;Playing…&#x27;)}}).catch(e=&gt;{
+      if(e.name===&#x27;AbortError&#x27;)return;
+      sActive=false;ui();sSay(&#x27;Playback failed. Press Play/Pause to try again.&#x27;);
+    });
+    ui();
+  }
+};
+$(&#x27;sLoop&#x27;).onclick=()=&gt;{sLoopOn=!sLoopOn;sPlayer.loop=sLoopOn&amp;&amp;!sCropOn();$(&#x27;sLoop&#x27;).setAttribute(&#x27;aria-pressed&#x27;,sLoopOn)};
+sPlayer.onended=()=&gt;{
+  if(sActive&amp;&amp;sLoopOn&amp;&amp;sCropOn()){sPlayer.currentTime=sRange().a;sPlayer.play().catch(()=&gt;{});return}
+  sActive=false;sPlayer.currentTime=sRange().a;ui();sSay(S_READY);
+};
+$(&#x27;sClear&#x27;).onclick=()=&gt;{
+  sSession++;sStop();
+  if(sRec&amp;&amp;sRec.state!==&#x27;inactive&#x27;)sRec.stop();
+  sRec=null;sBusy=false;sRelease();
+  sClip=null;sLoad();sCropReset();ui();sSay(&#x27;Deleted. Press Record to start.&#x27;);
+};
+
+// ---- Playback speed (playback only; saved audio is always 1x)
+const SPEEDS=[0.5,1,2];let sSpeedI=1;
+$(&#x27;sSpeed&#x27;).onclick=()=&gt;{
+  sSpeedI=(sSpeedI+1)%SPEEDS.length;
+  const r=SPEEDS[sSpeedI];
+  sPlayer.defaultPlaybackRate=r;sPlayer.playbackRate=r;
+  $(&#x27;sSpeed&#x27;).textContent=r+&#x27;x&#x27;;
+};
+
+// ---- Start / End points: tap or click the waveform
+const S_READY=&#x27;Tap waveform to set Start/End · double-tap to clear&#x27;;
+let sStartT=null,sEndT=null,sDrag=null;
+const sDur=()=&gt;sClip?sClip.length/RATE:0;
+function sRange(){
+  const d=sDur(),a=sStartT==null?0:sStartT,b=sEndT==null?d:Math.min(sEndT,d);
+  return(d&gt;0&amp;&amp;a&lt;b&amp;&amp;a&lt;d)?{a,b,valid:true}:{a:0,b:d,valid:false};
+}
+const sCropOn=()=&gt;(sStartT!=null||sEndT!=null)&amp;&amp;sRange().valid;
+function sMarksChanged(){
+  sPlayer.loop=sLoopOn&amp;&amp;!sCropOn();
+  if(sClip){const r=sRange();if(!sActive||sPlayer.currentTime&lt;r.a||sPlayer.currentTime&gt;=r.b)sPlayer.currentTime=r.a}
+}
+function sCropReset(){sStartT=sEndT=null;sDrag=null;sPlayer.loop=sLoopOn}
+function sCheckEnd(){
+  if(!sActive||sPlayer.paused||!sCropOn())return;
+  const r=sRange();
+  if(sPlayer.currentTime&gt;=r.b-0.015){
+    if(sLoopOn)sPlayer.currentTime=r.a;
+    else{sPlayer.pause();sActive=false;sPlayer.currentTime=r.a;ui();sSay(S_READY)}
+  }
+}
+sPlayer.addEventListener(&#x27;timeupdate&#x27;,sCheckEnd);
+function drawCrop(){
+  const d=sDur();
+  if(!d||(sStartT==null&amp;&amp;sEndT==null))return;
+  const r=sRange(),w=sCv.width,h=sCv.height,g=sCv.getContext(&#x27;2d&#x27;);
+  const xs=(sStartT==null?0:sStartT)/d*w,xe=(sEndT==null?d:Math.min(sEndT,d))/d*w;
+  if(r.valid){g.fillStyle=&#x27;rgba(13,20,24,.62)&#x27;;g.fillRect(0,0,xs,h);g.fillRect(xe,0,w-xe,h)}
+  const mark=(x,c)=&gt;{g.fillStyle=c;g.fillRect(Math.min(w-2,Math.max(0,x-1)),0,2,h);g.beginPath();g.arc(Math.min(w-5,Math.max(5,x)),5,5,0,7);g.fill()};
+  if(sStartT!=null)mark(xs,&#x27;#e8f0f2&#x27;);
+  if(sEndT!=null&amp;&amp;sEndT&lt;d)mark(xe,&#x27;#fbbf24&#x27;);
+}
+const sTimeAt=ev=&gt;{const r=sCv.getBoundingClientRect();return Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width))*sDur()};
+function sMove(t){
+  const d=sDur(),MIN=0.03;
+  if(sDrag===&#x27;s&#x27;)sStartT=Math.max(0,Math.min(t,(sEndT==null?d:sEndT)-MIN));
+  else if(sDrag===&#x27;e&#x27;)sEndT=Math.min(d,Math.max(t,(sStartT==null?0:sStartT)+MIN));
+  sMarksChanged();
+}
+sCv.addEventListener(&#x27;pointerdown&#x27;,ev=&gt;{
+  if(!sClip||sRec||sBusy)return;
+  ev.preventDefault();
+  const d=sDur(),t=sTimeAt(ev),tol=14/sCv.getBoundingClientRect().width*d;
+  const near=m=&gt;m!=null&amp;&amp;Math.abs(m-t)&lt;=tol;
+  if(near(sStartT)&amp;&amp;(!near(sEndT)||Math.abs(sStartT-t)&lt;=Math.abs(sEndT-t)))sDrag=&#x27;s&#x27;;
+  else if(near(sEndT))sDrag=&#x27;e&#x27;;
+  else if(sStartT==null&amp;&amp;sEndT==null)sDrag=&#x27;s&#x27;;
+  else if(sEndT==null){if(t&lt;sStartT){sEndT=sStartT;sStartT=t;sDrag=&#x27;s&#x27;}else sDrag=&#x27;e&#x27;}
+  else if(sStartT==null)sDrag=t&lt;sEndT?&#x27;s&#x27;:&#x27;e&#x27;;
+  else sDrag=Math.abs(t-sStartT)&lt;=Math.abs(t-sEndT)?&#x27;s&#x27;:&#x27;e&#x27;;
+  sCv.setPointerCapture(ev.pointerId);
+  sMove(t);
+});
+sCv.addEventListener(&#x27;pointermove&#x27;,ev=&gt;{if(sDrag)sMove(sTimeAt(ev))});
+const sUp=()=&gt;{sDrag=null};
+sCv.addEventListener(&#x27;pointerup&#x27;,sUp);sCv.addEventListener(&#x27;pointercancel&#x27;,sUp);
+sCv.addEventListener(&#x27;dblclick&#x27;,()=&gt;{if(sClip&amp;&amp;!sRec){sStartT=sEndT=null;sDrag=null;sMarksChanged()}});
+
+// ---- Path + Save
+// The chosen folder lives only in memory, so it resets when the page is reloaded.
+const pad=n=&gt;String(n).padStart(2,&#x27;0&#x27;);
+const stamp=()=&gt;{const d=new Date();return d.getFullYear()+&#x27;-&#x27;+pad(d.getMonth()+1)+&#x27;-&#x27;+pad(d.getDate())+&#x27;_&#x27;+pad(d.getHours())+&#x27;-&#x27;+pad(d.getMinutes())+&#x27;-&#x27;+pad(d.getSeconds())};
+const clean=s=&gt;s.replace(/[\\/:*?&quot;&lt;&gt;|\u0000-\u001f]/g,&#x27;&#x27;).replace(/\.wav$/i,&#x27;&#x27;).replace(/^[\s.]+|[\s.]+$/g,&#x27;&#x27;);
+if(!HAS_DIR){$(&#x27;pathBtn&#x27;).textContent=&#x27;Downloads&#x27;;$(&#x27;pathBtn&#x27;).disabled=true;$(&#x27;pathBtn&#x27;).title=&#x27;This browser saves to its Downloads folder&#x27;}
+async function pickDir(){
+  try{
+    dirHandle=await window.showDirectoryPicker({mode:&#x27;readwrite&#x27;});
+    $(&#x27;pathBtn&#x27;).textContent=dirHandle.name;$(&#x27;pathBtn&#x27;).classList.add(&#x27;set&#x27;);$(&#x27;pathBtn&#x27;).title=dirHandle.name;
+    return true;
+  }catch(e){
+    if(e.name===&#x27;AbortError&#x27;)sSay(&#x27;No folder chosen.&#x27;);
+    else if(e.name===&#x27;SecurityError&#x27;)sSay(&#x27;That folder isn’t allowed. Pick a subfolder instead.&#x27;);
+    else sSay(&#x27;The folder couldn’t be opened.&#x27;);
+    return false;
+  }
+}
+$(&#x27;pathBtn&#x27;).onclick=()=&gt;{if(HAS_DIR&amp;&amp;!saving)pickDir()};
+async function allowed(){
+  const o={mode:&#x27;readwrite&#x27;};
+  if(await dirHandle.queryPermission(o)===&#x27;granted&#x27;)return true;
+  return await dirHandle.requestPermission(o)===&#x27;granted&#x27;;
+}
+async function lowestNo(){
+  const used=new Set(usedNums);
+  if(dirHandle){used.clear();for await(const [n] of dirHandle.entries()){const m=/^Audio_(\d+)_/.exec(n);if(m)used.add(+m[1])}}
+  let i=1;while(used.has(i))i++;
+  return i;
+}
+async function freeName(base){
+  if(!dirHandle)return base+&#x27;.wav&#x27;;
+  for(let k=1;;k++){
+    const n=base+(k&gt;1?&#x27; (&#x27;+k+&#x27;)&#x27;:&#x27;&#x27;)+&#x27;.wav&#x27;;
+    try{await dirHandle.getFileHandle(n)}catch(e){if(e.name===&#x27;NotFoundError&#x27;)return n;throw e}
+  }
+}
+$(&#x27;fName&#x27;).addEventListener(&#x27;keydown&#x27;,ev=&gt;{
+  if(ev.key===&#x27;Enter&#x27;){
+    ev.preventDefault();
+    if(!$(&#x27;sSave&#x27;).disabled)$(&#x27;sSave&#x27;).click();
+  }
+});
+$(&#x27;sSave&#x27;).onclick=async()=&gt;{
+  if(!sClip||sRec||sBusy||saving)return;
+  saving=true;ui();
+  try{
+    if(HAS_DIR){
+      if(!dirHandle&amp;&amp;!await pickDir())return;
+      if(!await allowed()){sSay(&#x27;Folder access was denied.&#x27;);return}
+    }
+    const r=sRange(),data=sCropOn()?sClip.subarray(Math.floor(r.a*RATE),Math.ceil(r.b*RATE)):sClip;
+    const blob=toWav([data]);
+    let base=clean($(&#x27;fName&#x27;).value),no=0;
+    if(!base){no=await lowestNo();base=&#x27;Audio_&#x27;+pad(no)+&#x27;_&#x27;+stamp()}
+    const name=await freeName(base);
+    if(dirHandle){
+      const w=await(await dirHandle.getFileHandle(name,{create:true})).createWritable();
+      await w.write(blob);await w.close();
+    }else{
+      const u=URL.createObjectURL(blob),a=document.createElement(&#x27;a&#x27;);
+      a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=&gt;URL.revokeObjectURL(u),10000);
+    }
+    if(no)usedNums.add(no);
+    $(&#x27;fName&#x27;).value=&#x27;&#x27;;
+    sSay(&#x27;Saved &#x27;+name);
+  }catch(e){
+    sSay(&#x27;That file couldn’t be saved. Please try again.&#x27;);
+  }finally{saving=false;ui()}
+};
+
+ui();frame();
+
+// ---- Standby while Voice Studio is showing
+let standby=false;
+window.setStandby=on=&gt;{
+  standby=on;
+  if(!on)return;
+  if(sRec&amp;&amp;sRec.state!==&#x27;inactive&#x27;)sRec.stop();
+  if(sActive&amp;&amp;!sPlayer.paused){sPlayer.pause();sSay(&#x27;Paused.&#x27;);ui()}
+};
+$(&#x27;goVoice&#x27;).onclick=()=&gt;parent.showPractice(false);
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
 <script>
 const $=id=>document.getElementById(id),rec=$('rec'),play=$('play'),clr=$('clear'),loop=$('loop'),seek=$('seek'),cv=$('wave');
+var practiceOpen=false;
 let began=0,ctx=null,an=null,loopOn=false,sLoopOn=false;
 const RATE=48000,player=new Audio();
 let clips=[],url='',recorder=null,stream=null,active=false,session=0,busy=false;
@@ -77,6 +452,7 @@ const say=t=>$('status').textContent=t;
 const count=()=>V_READY;
 function ui(){
   const on=!!recorder;
+  if(on||sRec)vScore.hidden=true;
   rec.textContent=on?'Stop recording':'Record';rec.classList.toggle('on',on);rec.disabled=busy||sBusy||!!sRec;
   play.disabled=on||busy||!clips.length;
   play.textContent=(active&&!player.paused)?'Pause':'Play/Pause';
@@ -109,6 +485,7 @@ rec.onclick=async()=>{
   try{
     const s=await navigator.mediaDevices.getUserMedia({audio:{deviceId:'default'}}).catch(()=>navigator.mediaDevices.getUserMedia({audio:true}));
     if(mine!==session){s.getTracks().forEach(t=>t.stop());return}
+    if(practiceOpen){s.getTracks().forEach(t=>t.stop());busy=false;ui();say('Press Record or hit K to start.');return}
     stream=s;
     ctx=new AudioContext();an=ctx.createAnalyser();ctx.createMediaStreamSource(s).connect(an);
     const r=new MediaRecorder(s),parts=[];
@@ -120,7 +497,7 @@ rec.onclick=async()=>{
         const data=await new Blob(parts,{type:r.mimeType}).arrayBuffer();
         const audio=await new OfflineAudioContext(1,1,RATE).decodeAudioData(data);
         if(mine!==session)return;
-        clips=[audio.getChannelData(0)];load();vCropReset();say(count());
+        clips=[audio.getChannelData(0)];load();vCropReset();say(count());scheduleCompare();
       }catch(e){
         if(mine!==session)return;
         say('That recording couldn’t be saved. Please try again.');
@@ -163,19 +540,21 @@ clr.onclick=()=>{
   session++;stopPlay();
   if(recorder&&recorder.state!=='inactive')recorder.stop();
   recorder=null;busy=false;release();
-  clips=[];load();vCropReset();
+  clips=[];load();vCropReset();scheduleCompare();
   ui();say('All recordings deleted. Press Record or hit K to start.');
 };
 seek.oninput=()=>{player.currentTime=+seek.value};
 let sGlobalKey=true;
 $('sKeyBtn').onclick=()=>{sGlobalKey=!sGlobalKey;$('sKeyBtn').setAttribute('aria-pressed',sGlobalKey)};
 addEventListener('keydown',e=>{
+  if(practiceOpen)return;
   if(sGlobalKey&&e.ctrlKey&&e.shiftKey&&!e.altKey&&!e.metaKey&&e.code==='KeyK'){
     e.preventDefault();e.stopPropagation();
     if(!e.repeat)$('sRec').click();
   }
 },true);
 document.onkeydown=e=>{
+  if(practiceOpen)return;
   if(e.target.tagName==='INPUT'&&e.target.type==='text')return;
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();
@@ -201,6 +580,7 @@ function drawWave(c,data,live){
 const liveOr=(an,clip)=>{if(!an)return clip;const d=new Float32Array(an.fftSize);an.getFloatTimeDomainData(d);return d};
 const clock=t=>mmss(t)+'.'+Math.floor(t*10%10);
 function frame(){
+  if(practiceOpen){requestAnimationFrame(frame);return}
   const d=clips.length?clips[0].length/RATE:0,t=d?player.currentTime:0,vr=vRange();vCheckEnd();
   $('time').textContent=clock(recorder?(performance.now()-began)/1000:Math.max(0,t-vr.a));
   $('pos').textContent=mmss(Math.max(0,t-vr.a));$('dur').textContent=mmss(vr.b-vr.a);
@@ -270,6 +650,7 @@ $('sRec').onclick=async()=>{
       }
     }
     if(mine!==sSession){if(s!==sysStream)s.getTracks().forEach(t=>t.stop());return}
+    if(practiceOpen){if(s!==sysStream)s.getTracks().forEach(t=>t.stop());sBusy=false;ui();sSay('Press Record to start.');return}
     sStream=s;
     sCtx=new AudioContext();sAn=sCtx.createAnalyser();sCtx.createMediaStreamSource(s).connect(sAn);
     const r=new MediaRecorder(s),parts=[];
@@ -281,7 +662,7 @@ $('sRec').onclick=async()=>{
         const data=await new Blob(parts,{type:r.mimeType}).arrayBuffer();
         const audio=await new OfflineAudioContext(1,1,RATE).decodeAudioData(data);
         if(mine!==sSession)return;
-        sClip=audio.getChannelData(0);sLoad();sCropReset();sSay(S_READY);
+        sClip=audio.getChannelData(0);sLoad();sCropReset();sSay(S_READY);scheduleCompare();
       }catch(e){
         if(mine!==sSession)return;
         sSay('That recording couldn’t be saved. Please try again.');
@@ -325,8 +706,144 @@ $('sClear').onclick=()=>{
   sSession++;sStop();
   if(sRec&&sRec.state!=='inactive')sRec.stop();
   sRec=null;sBusy=false;sRelease();
-  sClip=null;sLoad();sCropReset();ui();sSay('Sample deleted. Press Record to start.');
+  sClip=null;sLoad();sCropReset();scheduleCompare();ui();sSay('Sample deleted. Press Record to start.');
 };
+
+// ---- Compare engine: MFCC + DTW (a port of compare_audio.py) ----
+const CMP={SR:16000,WIN:400,STEP:160,NFFT:512,NFILT:26,NCEP:13,LIFT:22,MAXFR:1500};
+const cmpFb=(()=>{
+  const bins=CMP.NFFT/2+1,hz2mel=h=>2595*Math.log10(1+h/700),mel2hz=m=>700*(Math.pow(10,m/2595)-1);
+  const lo=hz2mel(0),hi=hz2mel(CMP.SR/2),pts=[];
+  for(let i=0;i<CMP.NFILT+2;i++)pts.push(Math.floor((CMP.NFFT+1)*mel2hz(lo+(hi-lo)*i/(CMP.NFILT+1))/CMP.SR));
+  const fb=new Float64Array(CMP.NFILT*bins);
+  for(let j=0;j<CMP.NFILT;j++){
+    for(let i=pts[j];i<pts[j+1];i++)fb[j*bins+i]=(i-pts[j])/(pts[j+1]-pts[j]);
+    for(let i=pts[j+1];i<pts[j+2];i++)fb[j*bins+i]=(pts[j+2]-i)/(pts[j+2]-pts[j+1]);
+  }
+  return fb;
+})();
+const cmpDct=(()=>{
+  const N=CMP.NFILT,m=new Float64Array(CMP.NCEP*N);
+  for(let k=0;k<CMP.NCEP;k++){
+    const f=Math.sqrt(2/N)*(k===0?Math.SQRT1_2:1),lift=1+(CMP.LIFT/2)*Math.sin(Math.PI*k/CMP.LIFT);
+    for(let n=0;n<N;n++)m[k*N+n]=f*lift*Math.cos(Math.PI*(2*n+1)*k/(2*N));
+  }
+  return m;
+})();
+function cmpResample(x,rate){
+  if(rate===CMP.SR)return x;
+  const r=rate/CMP.SR,fc=0.46/r,half=Math.ceil(8*r),n=Math.floor(x.length/r),y=new Float32Array(n);
+  for(let o=0;o<n;o++){
+    const c=o*r,i0=Math.max(0,Math.ceil(c-half)),i1=Math.min(x.length-1,Math.floor(c+half));
+    let s=0,w=0;
+    for(let i=i0;i<=i1;i++){
+      const t=i-c,a=2*Math.PI*fc*t,sinc=t===0?1:Math.sin(a)/a,win=0.5+0.5*Math.cos(Math.PI*t/half),h=sinc*win;
+      s+=x[i]*h;w+=h;
+    }
+    y[o]=w?s/w:0;
+  }
+  return y;
+}
+function cmpTrim(x){
+  const hop=Math.round(0.02*CMP.SR),e=[];
+  for(let i=0;i<x.length-hop;i+=hop){let s=0;for(let k=i;k<i+hop;k++)s+=x[k]*x[k];e.push(s)}
+  if(!e.length)return x;
+  const thr=0.02*Math.max(...e);let a=-1,b=-1;
+  for(let i=0;i<e.length;i++)if(e[i]>thr){if(a<0)a=i;b=i}
+  return a<0?x:x.subarray(a*hop,(b+1)*hop);
+}
+function cmpFFT(re,im){
+  const n=re.length;
+  for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+  for(let len=2;len<=n;len<<=1){
+    const ang=-2*Math.PI/len,wr=Math.cos(ang),wi=Math.sin(ang);
+    for(let i=0;i<n;i+=len){
+      let cr=1,ci=0;
+      for(let k=0;k<len/2;k++){
+        const a=i+k,b=a+len/2,tr=re[b]*cr-im[b]*ci,ti=re[b]*ci+im[b]*cr;
+        re[b]=re[a]-tr;im[b]=im[a]-ti;re[a]+=tr;im[a]+=ti;
+        const nr=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=nr;
+      }
+    }
+  }
+}
+function cmpFeatures(x){
+  const len=x.length,fl=CMP.WIN,st=CMP.STEP,nf=len>fl?1+Math.ceil((len-fl)/st):1,D=CMP.NCEP-1,bins=CMP.NFFT/2+1;
+  const pre=new Float64Array((nf-1)*st+fl);
+  if(len){pre[0]=x[0];for(let i=1;i<len;i++)pre[i]=x[i]-0.97*x[i-1]}
+  const F=new Float64Array(nf*D),re=new Float64Array(CMP.NFFT),im=new Float64Array(CMP.NFFT),fe=new Float64Array(CMP.NFILT);
+  for(let f=0;f<nf;f++){
+    re.fill(0);im.fill(0);
+    for(let i=0;i<fl;i++)re[i]=pre[f*st+i];
+    cmpFFT(re,im);
+    for(let j=0;j<CMP.NFILT;j++){
+      let s=0;
+      for(let b=0;b<bins;b++){const w=cmpFb[j*bins+b];if(w)s+=w*(re[b]*re[b]+im[b]*im[b])/CMP.NFFT}
+      fe[j]=Math.log(s===0?Number.EPSILON:s);
+    }
+    for(let k=1;k<CMP.NCEP;k++){let s=0;for(let n=0;n<CMP.NFILT;n++)s+=cmpDct[k*CMP.NFILT+n]*fe[n];F[f*D+k-1]=s}
+  }
+  for(let k=0;k<D;k++){
+    let mean=0;for(let f=0;f<nf;f++)mean+=F[f*D+k];mean/=nf;
+    let v=0;for(let f=0;f<nf;f++){const d=F[f*D+k]-mean;v+=d*d}
+    const sd=Math.sqrt(v/nf)+1e-8;
+    for(let f=0;f<nf;f++)F[f*D+k]=(F[f*D+k]-mean)/sd;
+  }
+  return{F,n:nf,D};
+}
+function cmpDtw(A,B,band){
+  const D=A.D,n=A.n,m=B.n,W=m+1,acc=new Float64Array((n+1)*W).fill(Infinity);
+  acc[0]=0;
+  const R=band?0.25*Math.max(n,m)+2:Infinity;
+  for(let i=1;i<=n;i++){
+    const c=i*m/n,jlo=band?Math.max(1,Math.ceil(c-R)):1,jhi=band?Math.min(m,Math.floor(c+R)):m;
+    for(let j=jlo;j<=jhi;j++){
+      let s=0;
+      for(let k=0;k<D;k++){const d=A.F[(i-1)*D+k]-B.F[(j-1)*D+k];s+=d*d}
+      acc[i*W+j]=Math.sqrt(s)+Math.min(acc[(i-1)*W+j],acc[i*W+j-1],acc[(i-1)*W+j-1]);
+    }
+  }
+  return acc[n*W+m]/(n+m);
+}
+// a = sample audio, b = voice audio (Float32Array, same sample rate)
+function compareClips(a,b,rate,opts={}){
+  const prep=x=>{let p=0;for(let i=0;i<x.length;i++){const v=Math.abs(x[i]);if(v>p)p=v}
+    const y=new Float32Array(x.length),g=p||1;for(let i=0;i<x.length;i++)y[i]=x[i]/g;
+    return cmpTrim(cmpResample(y,rate))};
+  const xa=prep(a),xb=prep(b);
+  if(xa.length<CMP.WIN*2||xb.length<CMP.WIN*2)return null;
+  const fa=cmpFeatures(xa),fb=cmpFeatures(xb);
+  if(fa.n>CMP.MAXFR||fb.n>CMP.MAXFR)return{tooLong:true};
+  const ratio=xb.length/xa.length,band=opts.band!==false;
+  let dist=cmpDtw(fa,fb,band);
+  if(band)dist+=0.5*Math.max(0,Math.abs(Math.log(ratio))-0.405);
+  const score=100*Math.min(1,Math.max(0,1-dist/2.5));
+  return{dist,score,ratio,note:ratio>2?'much longer':ratio<0.5?'much shorter':''};
+}
+// ---- end compare engine ----
+
+// ---- Auto Compare: sample (top) vs voice (bottom), using the marked parts ----
+const vAuto=$('vAuto'),vScore=$('vScore');
+let autoCmp=true,cmpTimer=0;
+try{if(localStorage.getItem('vs-autocompare')==='0')autoCmp=false}catch(e){}
+vAuto.setAttribute('aria-pressed',autoCmp);
+vAuto.onclick=()=>{
+  autoCmp=!autoCmp;vAuto.setAttribute('aria-pressed',autoCmp);
+  try{localStorage.setItem('vs-autocompare',autoCmp?'1':'0')}catch(e){}
+  scheduleCompare();
+};
+function scheduleCompare(){clearTimeout(cmpTimer);cmpTimer=setTimeout(runCompare,150)}
+function runCompare(){
+  vScore.hidden=true;
+  if(!autoCmp||!sClip||!clips.length||recorder||sRec||busy||sBusy)return;
+  const seg=(clip,r)=>clip.subarray(Math.floor(r.a*RATE),Math.floor(r.b*RATE));
+  let res;
+  try{res=compareClips(seg(sClip,sRange()),seg(clips[0],vRange()),RATE)}catch(e){res=null}
+  if(!res)return;
+  vScore.textContent=res.tooLong?'Too long to compare':'Match '+Math.round(res.score)+(res.note?' · '+res.note:'');
+  vScore.hidden=false;
+}
+
 // ---- Start / End points for the sample: tap or click the waveform
 const S_READY='Tap waveform to set Start/End · double-tap to clear';
 let sStartT=null,sEndT=null,sDrag=null;
@@ -337,6 +854,7 @@ function sRange(){
 }
 const sCropOn=()=>(sStartT!=null||sEndT!=null)&&sRange().valid;
 function sMarksChanged(){
+  scheduleCompare();
   sPlayer.loop=sLoopOn&&!sCropOn();
   if(sClip){const r=sRange();if(!sActive||sPlayer.currentTime<r.a||sPlayer.currentTime>=r.b)sPlayer.currentTime=r.a}
 }
@@ -396,6 +914,7 @@ function vRange(){
 }
 const vCropOn=()=>(vStartT!=null||vEndT!=null)&&vRange().valid;
 function vMarksChanged(){
+  scheduleCompare();
   player.loop=loopOn&&!vCropOn();
   if(clips.length){const r=vRange();if(!active||player.currentTime<r.a||player.currentTime>=r.b)player.currentTime=r.a}
 }
@@ -452,6 +971,27 @@ $('sSpeed').onclick=()=>{
   sPlayer.defaultPlaybackRate=r;sPlayer.playbackRate=r;
   $('sSpeed').textContent=r+'x';
 };
+// ---- Switching between the two studios
+const frameEl=$('practice');
+function showPractice(on){
+  practiceOpen=on;
+  if(on){
+    if(recorder&&recorder.state!=='inactive')recorder.stop();
+    if(sRec&&sRec.state!=='inactive')sRec.stop();
+    if(active&&!player.paused){player.pause();say('Paused.')}
+    if(sActive&&!sPlayer.paused){sPlayer.pause();sSay('Paused.')}
+    ui();
+  }
+  mainEl.inert=on;mainEl.style.visibility=on?'hidden':'';
+  frameEl.hidden=!on;
+  document.title=on?'Practice Studio':'Voice Studio';
+  if(!frameEl.srcdoc){if(on)frameEl.srcdoc=frameEl.dataset.src}
+  else frameEl.contentWindow.setStandby?.(!on);
+  if(on)frameEl.focus();else{fit();$('goPractice').blur()}
+}
+window.showPractice=showPractice;
+frameEl.onload=()=>{if(practiceOpen)frameEl.contentWindow.focus()};
+$('goPractice').onclick=()=>showPractice(true);
 const mainEl=document.querySelector('main');
 function fit(){
   const r=document.documentElement,cs=getComputedStyle(mainEl);
