@@ -20,8 +20,42 @@ h1{margin:0;text-align:left;font-size:1.3rem;line-height:1.2}
 h2{margin:0;font-size:1rem}
 .sec{display:flex;flex-direction:column;gap:.4rem;flex:0 0 auto}
 .sec-header{display:flex;justify-content:space-between;align-items:center;gap:.5rem;min-height:1.7rem}
-.vscore{position:absolute;top:.45rem;right:.5rem;padding:.12rem .55rem;border-radius:1rem;background:rgba(13,20,24,.78);border:1px solid var(--line);color:var(--ink);font:600 .75rem/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap}
+.vscore{position:absolute;top:.45rem;right:.5rem;width:auto;min-height:0;display:inline-flex;align-items:center;gap:.35rem;margin:0;padding:.18rem .58rem;border-radius:1rem;background:rgba(13,20,24,.84);border:1px solid var(--line);color:var(--ink);font:600 .75rem/1.3 system-ui,sans-serif;cursor:pointer;white-space:nowrap;pointer-events:auto;appearance:none}
+.vscore:hover{border-color:var(--wave)}
+.vscore.good{border-color:rgba(45,212,191,.55)}
+.vscore.mid{border-color:rgba(251,191,36,.55)}
+.vscore.low{border-color:rgba(244,63,94,.6)}
+.vscore .vdot{width:.45rem;height:.45rem;border-radius:50%;background:var(--dim);flex:none}
+.vscore.good .vdot{background:var(--wave)}
+.vscore.mid .vdot{background:#fbbf24}
+.vscore.low .vdot{background:var(--rec)}
 .vscore[hidden]{display:none}
+.cmp-backdrop{position:fixed;inset:0;background:rgba(6,11,14,.62);z-index:20;display:flex;align-items:center;justify-content:center;padding:.8rem}
+.cmp-backdrop[hidden]{display:none}
+.cmp-panel{width:100%;max-width:25rem;max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:1.1rem;padding:.85rem .95rem;text-align:left;color:var(--ink);box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.cmp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem;margin-bottom:.6rem}
+.cmp-big{font-size:2rem;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.cmp-verdict{font-size:.82rem;color:var(--dim);margin-top:.15rem}
+.cmp-close{width:auto;min-height:0;height:1.9rem;padding:0 .55rem;border-radius:.45rem;border:1px solid var(--line);background:var(--panel);color:var(--dim);font-size:1rem;line-height:1}
+.cmp-close:hover{color:var(--ink);border-color:var(--wave)}
+.cmp-bars{display:flex;flex-direction:column;gap:.42rem;margin:.55rem 0}
+.cmp-row{display:grid;grid-template-columns:4.5rem 1fr 2.4rem;align-items:center;gap:.45rem;font-size:.8rem}
+.cmp-row span:first-child{color:var(--dim);font-weight:600}
+.cmp-row span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.cmp-bar{height:.45rem;border-radius:999px;background:var(--panel);overflow:hidden;border:1px solid var(--line)}
+.cmp-fill{height:100%;border-radius:999px;background:var(--wave);transition:width .2s ease}
+.cmp-meta{font-size:.73rem;line-height:1.4;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-radius:.6rem;padding:.42rem .58rem;margin:.55rem 0}
+.cmp-meta strong{color:var(--ink);font-weight:600}
+.cmp-chips{display:flex;flex-wrap:wrap;gap:.32rem;margin:.45rem 0 .6rem}
+.cmp-chip{width:auto;min-height:0;padding:.24rem .5rem;border-radius:.45rem;border:1px solid rgba(244,63,94,.45);background:rgba(244,63,94,.12);color:var(--ink);font:600 .72rem/1.2 system-ui,sans-serif;cursor:pointer}
+.cmp-chip:hover{border-color:var(--rec);background:rgba(244,63,94,.22)}
+.cmp-actions{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:.35rem;margin-top:.5rem}
+.cmp-mini{width:100%;min-height:2.15rem;padding:.25rem .35rem;font:600 .74rem/1.1 system-ui,sans-serif;border:1px solid var(--line);border-radius:.5rem;background:var(--panel);color:var(--ink)}
+.cmp-mini[aria-pressed="true"]{background:var(--wave);border-color:var(--wave);color:#06201d}
+.cmp-mini.primary{border-color:var(--wave);color:var(--wave)}
+.cmp-mini.primary:hover,.cmp-mini.primary.on{background:var(--wave);color:#06201d}
+.cmp-legend{display:flex;gap:.7rem;font-size:.7rem;color:var(--dim);margin-top:.45rem;align-items:center}
+.cmp-legend i{display:inline-block;width:.5rem;height:.5rem;border-radius:2px;margin-right:.22rem;vertical-align:middle}
 .small-btn{width:auto;display:inline-flex;align-items:center;justify-content:center;margin:0;padding:0 .5rem;font:600 min(.95rem,2.55vw)/1 system-ui,sans-serif;height:1.7rem;min-height:0;border:1px solid var(--line);border-radius:.4rem;background:var(--panel);color:var(--dim);cursor:pointer;white-space:nowrap}
 .hbtns{display:flex;gap:.4rem}
 #sSpeed{min-width:2.8rem}
@@ -66,7 +100,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--wave)}
 </section>
 <section class="sec">
 <div class="sec-header"><h2>Record Voice</h2><button id="vAuto" class="small-btn" aria-pressed="true">Auto Compare</button></div>
-<div class="panel"><canvas id="wave"></canvas><div id="vScore" class="vscore" hidden></div></div>
+<div class="panel"><canvas id="wave"></canvas><button id="vScore" class="vscore" type="button" hidden aria-expanded="false" aria-controls="cmpPanel"></button></div>
 <div id="time" class="time">00:00.0</div><p id="status" class="msg" role="status">Press Record or hit K to start.</p>
 <input type="range" id="seek" min="0" max="1" step="0.01" value="0" aria-label="Position" disabled>
 <div class="times"><span id="pos">00:00</span><span id="dur">00:00</span></div>
@@ -75,6 +109,28 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--wave)}
 </section>
 <footer class="credit">Created by Azam | Built with Claude.ai</footer>
 </main>
+<div id="cmpBackdrop" class="cmp-backdrop" hidden>
+  <div id="cmpPanel" class="cmp-panel" role="dialog" aria-modal="true" aria-label="Pronunciation breakdown">
+    <div class="cmp-head">
+      <div><div id="cmpBig" class="cmp-big">--</div><div id="cmpVerdict" class="cmp-verdict"></div></div>
+      <button id="cmpClose" class="cmp-close" type="button" aria-label="Close breakdown">×</button>
+    </div>
+    <div id="cmpBars" class="cmp-bars"></div>
+    <div id="cmpMeta" class="cmp-meta"></div>
+    <div id="cmpChips" class="cmp-chips" hidden></div>
+    <div class="cmp-actions">
+      <button id="cmpPlayAB" class="cmp-mini primary" type="button">Play A → B</button>
+      <button id="cmpHeat" class="cmp-mini" type="button" aria-pressed="true">Heatmap</button>
+      <button id="cmpCv" class="cmp-mini" type="button">Voice: Auto</button>
+    </div>
+    <div class="cmp-legend">
+      <span><i style="background:#2dd4bf"></i>Close</span>
+      <span><i style="background:#fbbf24"></i>Drift</span>
+      <span><i style="background:#f43f5e"></i>Focus</span>
+      <span style="margin-left:auto">Tap chip to loop spot</span>
+    </div>
+  </div>
+</div>
 <iframe id="practice" title="Practice Studio" allow="microphone; display-capture" hidden data-src="&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot;&gt;
 &lt;head&gt;
@@ -452,7 +508,7 @@ const say=t=>$('status').textContent=t;
 const count=()=>V_READY;
 function ui(){
   const on=!!recorder;
-  if(on||sRec)vScore.hidden=true;
+  if(on||sRec){vScore.hidden=true;closeCmpPanel();stopAB()}
   rec.textContent=on?'Stop recording':'Record';rec.classList.toggle('on',on);rec.disabled=busy||sBusy||!!sRec;
   play.disabled=on||busy||!clips.length;
   play.textContent=(active&&!player.paused)?'Pause':'Play/Pause';
@@ -481,7 +537,7 @@ function load(){
 }
 rec.onclick=async()=>{
   if(recorder){recorder.stop();return}
-  sStop();stopPlay();busy=true;const mine=session;ui();say('Waiting for the microphone…');
+  stopAB();sStop();stopPlay();busy=true;const mine=session;ui();say('Waiting for the microphone…');
   try{
     const s=await navigator.mediaDevices.getUserMedia({audio:{deviceId:'default'}}).catch(()=>navigator.mediaDevices.getUserMedia({audio:true}));
     if(mine!==session){s.getTracks().forEach(t=>t.stop());return}
@@ -537,7 +593,7 @@ player.onended=()=>{
   active=false;player.currentTime=vRange().a;ui();say(count());
 };
 clr.onclick=()=>{
-  session++;stopPlay();
+  stopAB();session++;stopPlay();
   if(recorder&&recorder.state!=='inactive')recorder.stop();
   recorder=null;busy=false;release();
   clips=[];load();vCropReset();scheduleCompare();
@@ -555,6 +611,7 @@ addEventListener('keydown',e=>{
 },true);
 document.onkeydown=e=>{
   if(practiceOpen)return;
+  if(e.key==='Escape'&&!cmpBackdrop.hidden){closeCmpPanel();return}
   if(e.target.tagName==='INPUT'&&e.target.type==='text')return;
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();
@@ -568,12 +625,25 @@ document.onkeydown=e=>{
   else if(k==='p'){if(!e.repeat)$('sLoop').click()}
 };
 const mmss=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
-function drawWave(c,data,live){
+function drawWave(c,data,live,heat){
   const w=c.width=c.clientWidth,h=c.height=c.clientHeight,g=c.getContext('2d');
-  g.fillStyle=getComputedStyle(c).getPropertyValue(live?'--rec':data?'--wave':'--line');
-  if(!data)g.fillRect(0,h/2,w,2);
-  else for(let x=0,n=Math.max(1,Math.floor(data.length/w));x<w;x+=3){
+  const cs=getComputedStyle(c),base=cs.getPropertyValue(live?'--rec':data?'--wave':'--line');
+  g.fillStyle=base;
+  if(!data){g.fillRect(0,h/2,w,2);return}
+  const n=Math.max(1,Math.floor(data.length/w));
+  const useHeat=!live&&heat&&heat.scores&&heat.scores.length&&heat.dur>0;
+  for(let x=0;x<w;x+=3){
     let m=0;for(let i=x*n;i<(x+1)*n&&i<data.length;i+=Math.ceil(n/50))m=Math.max(m,Math.abs(data[i]));
+    if(useHeat){
+      const t=(x/w)*heat.dur;
+      if(t>=heat.rangeA&&t<=heat.rangeB){
+        const fi=Math.floor(((t-heat.rangeA)-heat.t0)/(heat.step/16000));
+        if(fi>=0&&fi<heat.scores.length){
+          const sc=heat.scores[fi];
+          g.fillStyle=sc<0?'rgba(45,212,191,.42)':sc>=78?'#2dd4bf':sc>=55?'#fbbf24':'#f43f5e';
+        }else g.fillStyle='rgba(45,212,191,.42)';
+      }else g.fillStyle=base;
+    }
     g.fillRect(x,h/2-m*h/2,2,Math.max(2,m*h));
   }
 }
@@ -585,7 +655,9 @@ function frame(){
   $('time').textContent=clock(recorder?(performance.now()-began)/1000:Math.max(0,t-vr.a));
   $('pos').textContent=mmss(Math.max(0,t-vr.a));$('dur').textContent=mmss(vr.b-vr.a);
   seek.min=vr.a;seek.max=vr.b||1;seek.value=t;
-  drawWave(cv,liveOr(an,clips[0]),!!an);
+  const heat=(!an&&autoCmp&&showHeat&&lastCmp&&lastCmp.frameScores&&clips.length)
+    ?{scores:lastCmp.frameScores,t0:lastCmp.t0B,step:lastCmp.step,dur:d,rangeA:vr.a,rangeB:vr.b}:null;
+  drawWave(cv,liveOr(an,clips[0]),!!an,heat);
   if(clips.length&&!an)drawVCrop();
   const sr=sRange(),st=sClip?Math.max(0,sPlayer.currentTime-sr.a):0;sCheckEnd();
   $('sTime').textContent=clock(sRec?(performance.now()-sBegan)/1000:st);
@@ -622,7 +694,7 @@ $('sUseMic').onclick=()=>{
 };
 $('sRec').onclick=async()=>{
   if(sRec){sRec.stop();return}
-  sStop();stopPlay();sBusy=true;const mine=sSession;ui();
+  stopAB();sStop();stopPlay();sBusy=true;const mine=sSession;ui();
   const useMic = $('sUseMic').getAttribute('aria-pressed') === 'true';
   sSay(useMic ? 'Waiting for the microphone…' : 'Waiting for system audio sharing…');
   try{
@@ -703,54 +775,98 @@ sPlayer.onended=()=>{
   sActive=false;sPlayer.currentTime=sRange().a;ui();sSay(S_READY);
 };
 $('sClear').onclick=()=>{
-  sSession++;sStop();
+  stopAB();sSession++;sStop();
   if(sRec&&sRec.state!=='inactive')sRec.stop();
   sRec=null;sBusy=false;sRelease();
   sClip=null;sLoad();sCropReset();scheduleCompare();ui();sSay('Sample deleted. Press Record to start.');
 };
 
-// ---- Compare engine: MFCC + DTW (a port of compare_audio.py) ----
-const CMP={SR:16000,WIN:400,STEP:160,NFFT:512,NFILT:26,NCEP:13,LIFT:22,MAXFR:1500};
-const cmpFb=(()=>{
-  const bins=CMP.NFFT/2+1,hz2mel=h=>2595*Math.log10(1+h/700),mel2hz=m=>700*(Math.pow(10,m/2595)-1);
-  const lo=hz2mel(0),hi=hz2mel(CMP.SR/2),pts=[];
-  for(let i=0;i<CMP.NFILT+2;i++)pts.push(Math.floor((CMP.NFFT+1)*mel2hz(lo+(hi-lo)*i/(CMP.NFILT+1))/CMP.SR));
-  const fb=new Float64Array(CMP.NFILT*bins);
+// ---- Compare engine v2: HPF + Hysteresis VAD + Gated RMS + Wiener NR + Slaney MFCC/Δ/ΔΔ + YIN F0 + Symmetric DTW ----
+const CMP={SR:16000,WIN:400,BASE_STEP:160,NFFT:512,NFILT:32,NCEP:13,MAXFR:1500,TARGET_RMS:0.10};
+const CMP_ALPHAS=[0.90,0.94,0.97,1.00,1.03,1.06,1.10];
+const cmpHamming=(()=>{
+  const w=new Float32Array(CMP.WIN);
+  for(let i=0;i<CMP.WIN;i++)w[i]=0.54-0.46*Math.cos(2*Math.PI*i/(CMP.WIN-1));
+  return w;
+})();
+const cmpFir3=(()=>{
+  const half=24,fc=0.45/3,h=new Float32Array(half*2+1);let sum=0;
+  for(let k=-half;k<=half;k++){
+    const sinc=k===0?2*fc:Math.sin(2*Math.PI*fc*k)/(Math.PI*k);
+    const n=k+half,win=0.42-0.5*Math.cos(2*Math.PI*n/(2*half))+0.08*Math.cos(4*Math.PI*n/(2*half));
+    const v=sinc*win;h[n]=v;sum+=v;
+  }
+  for(let i=0;i<h.length;i++)h[i]/=sum;
+  return h;
+})();
+function cmpMakeFb(fmin,fmax,alpha){
+  const bins=CMP.NFFT/2+1,hz2m=h=>2595*Math.log10(1+h/700),m2hz=m=>700*(Math.pow(10,m/2595)-1);
+  const f0=5800,fhi=CMP.SR/2,warp=f=>Math.abs(alpha-1)<1e-4?f:(f<=f0?f*alpha:alpha*f0+(fhi-alpha*f0)/(fhi-f0)*(f-f0));
+  const lo=hz2m(fmin),hi=hz2m(fmax),pts=new Float64Array(CMP.NFILT+2);
+  for(let i=0;i<CMP.NFILT+2;i++)pts[i]=m2hz(lo+(hi-lo)*i/(CMP.NFILT+1));
+  const fb=new Float32Array(CMP.NFILT*bins);
   for(let j=0;j<CMP.NFILT;j++){
-    for(let i=pts[j];i<pts[j+1];i++)fb[j*bins+i]=(i-pts[j])/(pts[j+1]-pts[j]);
-    for(let i=pts[j+1];i<pts[j+2];i++)fb[j*bins+i]=(pts[j+2]-i)/(pts[j+2]-pts[j+1]);
+    const fl=warp(pts[j]),fc=warp(pts[j+1]),fh=warp(pts[j+2]);let area=0;
+    for(let b=0;b<bins;b++){
+      const f=b*(CMP.SR/CMP.NFFT);let v=0;
+      if(f>fl&&f<fc)v=(f-fl)/(fc-fl);
+      else if(f>=fc&&f<fh)v=(fh-f)/(fh-fc);
+      fb[j*bins+b]=v;area+=v;
+    }
+    if(area>0)for(let b=0;b<bins;b++)fb[j*bins+b]/=area;
   }
   return fb;
-})();
+}
+const cmpFbs=CMP_ALPHAS.map(a=>cmpMakeFb(80,7500,a));
+const cmpFbsCv=CMP_ALPHAS.map(a=>cmpMakeFb(120,7500,a));
 const cmpDct=(()=>{
-  const N=CMP.NFILT,m=new Float64Array(CMP.NCEP*N);
+  const N=CMP.NFILT,m=new Float32Array(CMP.NCEP*N);
   for(let k=0;k<CMP.NCEP;k++){
-    const f=Math.sqrt(2/N)*(k===0?Math.SQRT1_2:1),lift=1+(CMP.LIFT/2)*Math.sin(Math.PI*k/CMP.LIFT);
-    for(let n=0;n<N;n++)m[k*N+n]=f*lift*Math.cos(Math.PI*(2*n+1)*k/(2*N));
+    const f=Math.sqrt(2/N)*(k===0?Math.SQRT1_2:1);
+    for(let n=0;n<N;n++)m[k*N+n]=f*Math.cos(Math.PI*(2*n+1)*k/(2*N));
   }
   return m;
 })();
-function cmpResample(x,rate){
-  if(rate===CMP.SR)return x;
-  const r=rate/CMP.SR,fc=0.46/r,half=Math.ceil(8*r),n=Math.floor(x.length/r),y=new Float32Array(n);
+const cmpSnapAlphaIdx=a=>{let bi=3,bd=Infinity;for(let i=0;i<CMP_ALPHAS.length;i++){const d=Math.abs(CMP_ALPHAS[i]-a);if(d<bd){bd=d;bi=i}}return bi};
+function cmpPercentile(arr,p){
+  const n=arr.length;if(!n)return 0;
+  const s=Float32Array.from(arr).sort(),pos=(p/100)*(n-1),lo=Math.floor(pos),hi=Math.ceil(pos);
+  return lo===hi?s[lo]:s[lo]+(s[hi]-s[lo])*(pos-lo);
+}
+function cmpResample(raw,rate){
+  let sum=0;for(let i=0;i<raw.length;i++)sum+=raw[i];
+  const mean=raw.length?sum/raw.length:0;
+  if(rate===CMP.SR){const y=new Float32Array(raw.length);for(let i=0;i<raw.length;i++)y[i]=raw[i]-mean;return y}
+  if(rate===48000){
+    const half=24,len=raw.length,n=Math.floor(len/3),y=new Float32Array(n);
+    for(let o=0;o<n;o++){
+      const c=o*3;let s=0;
+      for(let k=-half;k<=half;k++){const idx=c+k;if(idx>=0&&idx<len)s+=(raw[idx]-mean)*cmpFir3[k+half]}
+      y[o]=s;
+    }
+    return y;
+  }
+  const r=rate/CMP.SR,fc=0.45/r,half=Math.ceil(8*r),len=raw.length,n=Math.floor(len/r),y=new Float32Array(n);
   for(let o=0;o<n;o++){
-    const c=o*r,i0=Math.max(0,Math.ceil(c-half)),i1=Math.min(x.length-1,Math.floor(c+half));
+    const c=o*r,i0=Math.max(0,Math.ceil(c-half)),i1=Math.min(len-1,Math.floor(c+half));
     let s=0,w=0;
     for(let i=i0;i<=i1;i++){
       const t=i-c,a=2*Math.PI*fc*t,sinc=t===0?1:Math.sin(a)/a,win=0.5+0.5*Math.cos(Math.PI*t/half),h=sinc*win;
-      s+=x[i]*h;w+=h;
+      s+=(raw[i]-mean)*h;w+=h;
     }
     y[o]=w?s/w:0;
   }
   return y;
 }
-function cmpTrim(x){
-  const hop=Math.round(0.02*CMP.SR),e=[];
-  for(let i=0;i<x.length-hop;i+=hop){let s=0;for(let k=i;k<i+hop;k++)s+=x[k]*x[k];e.push(s)}
-  if(!e.length)return x;
-  const thr=0.02*Math.max(...e);let a=-1,b=-1;
-  for(let i=0;i<e.length;i++)if(e[i]>thr){if(a<0)a=i;b=i}
-  return a<0?x:x.subarray(a*hop,(b+1)*hop);
+function cmpHighPass(x,fc=85){
+  const w0=2*Math.PI*fc/CMP.SR,cw=Math.cos(w0),sw=Math.sin(w0),al=sw/(2*Math.SQRT1_2),a0=1+al;
+  const b0=(1+cw)/2/a0,b1=-(1+cw)/a0,b2=b0,a1=-2*cw/a0,a2=(1-al)/a0,n=x.length;
+  const tmp=new Float32Array(n),out=new Float32Array(n);
+  let x1=0,x2=0,y1=0,y2=0;
+  for(let i=0;i<n;i++){const xv=x[i],yv=b0*xv+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=xv;y2=y1;y1=yv;tmp[i]=yv}
+  x1=x2=y1=y2=0;
+  for(let i=n-1;i>=0;i--){const xv=tmp[i],yv=b0*xv+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=xv;y2=y1;y1=yv;out[i]=yv}
+  return out;
 }
 function cmpFFT(re,im){
   const n=re.length;
@@ -767,80 +883,468 @@ function cmpFFT(re,im){
     }
   }
 }
-function cmpFeatures(x){
-  const len=x.length,fl=CMP.WIN,st=CMP.STEP,nf=len>fl?1+Math.ceil((len-fl)/st):1,D=CMP.NCEP-1,bins=CMP.NFFT/2+1;
-  const pre=new Float64Array((nf-1)*st+fl);
-  if(len){pre[0]=x[0];for(let i=1;i<len;i++)pre[i]=x[i]-0.97*x[i-1]}
-  const F=new Float64Array(nf*D),re=new Float64Array(CMP.NFFT),im=new Float64Array(CMP.NFFT),fe=new Float64Array(CMP.NFILT);
+function cmpExtractPitch(x,nf,step){
+  const sr=CMP.SR,tauMin=Math.floor(sr/450),tauMax=Math.floor(sr/70),W=240;
+  const f0s=new Float32Array(nf),d=new Float64Array(tauMax+2),cm=new Float64Array(tauMax+2);
   for(let f=0;f<nf;f++){
+    const s=f*step;let e=0;
+    for(let i=0;i<W;i++){const v=x[s+i]||0;e+=v*v}
+    if(e<1e-6*W)continue;
+    let run=0;
+    for(let tau=1;tau<=tauMax+1;tau++){
+      let sd=0;
+      for(let i=0;i<W;i++){const df=(x[s+i]||0)-(x[s+i+tau]||0);sd+=df*df}
+      d[tau]=sd;run+=sd;cm[tau]=run>0?sd*tau/run:1;
+    }
+    let best=-1;
+    for(let k=tauMin;k<tauMax;k++){
+      if(cm[k]<0.22){while(k+1<tauMax&&cm[k+1]<cm[k])k++;best=k;break}
+    }
+    if(best<0){
+      let mk=tauMin,mv=cm[tauMin];
+      for(let k=tauMin+1;k<tauMax;k++)if(cm[k]<mv){mv=cm[k];mk=k}
+      if(mv<0.38)best=mk;
+    }
+    if(best>0&&best<tauMax+1){
+      const al=cm[best-1],be=cm[best],ga=cm[best+1],den=al-2*be+ga;
+      let sh=Math.abs(den)>1e-12?0.5*(al-ga)/den:0;
+      sh=Math.max(-0.5,Math.min(0.5,sh));
+      f0s[f]=sr/(best+sh);
+    }
+  }
+  const out=new Float32Array(f0s);
+  for(let f=0;f<nf;f++){
+    if(f0s[f]<=0)continue;
+    const vals=[];
+    for(let k=Math.max(0,f-2);k<Math.min(nf,f+3);k++)if(f0s[k]>0)vals.push(f0s[k]);
+    if(vals.length>=2){vals.sort((u,v)=>u-v);const mid=vals.length>>1;out[f]=vals.length%2?vals[mid]:0.5*(vals[mid-1]+vals[mid])}
+  }
+  return out;
+}
+function cmpAnalyzeClip(raw,rate,step){
+  let clipCnt=0;for(let i=0;i<raw.length;i++)if(Math.abs(raw[i])>=0.985)clipCnt++;
+  const clipRatio=clipCnt/Math.max(1,raw.length);
+  const x=cmpHighPass(cmpResample(raw,rate),85);
+  const win=CMP.WIN,nfft=CMP.NFFT,bins=nfft/2+1;
+  const nf=x.length>win?1+Math.floor((x.length-win)/step):1;
+  if(nf<5)return null;
+  if(nf>CMP.MAXFR)return{tooLong:true};
+  const padLen=(nf-1)*step+win,xp=new Float32Array(padLen);xp.set(x.subarray(0,Math.min(x.length,padLen)));
+  const pre=new Float32Array(padLen);pre[0]=xp[0];for(let i=1;i<padLen;i++)pre[i]=xp[i]-0.97*xp[i-1];
+  const rms=new Float32Array(nf),zcr=new Float32Array(nf),db=new Float32Array(nf),hfDb=new Float32Array(nf);
+  const psd=new Float32Array(nf*bins),re=new Float32Array(nfft),im=new Float32Array(nfft);
+  const hfLo=Math.floor(2000*nfft/CMP.SR),hfHi=Math.floor(7500*nfft/CMP.SR);
+  for(let f=0;f<nf;f++){
+    const s=f*step;let e=0,zc=0,prevSign=xp[s]>=0?1:0;
+    for(let i=0;i<win;i++){
+      const v=xp[s+i];e+=v*v;
+      if(i>0){const sg=v>=0?1:0;if(sg!==prevSign)zc++;prevSign=sg}
+    }
+    const r=Math.sqrt(e/win);rms[f]=r;zcr[f]=zc/(win-1);db[f]=20*Math.log10(Math.max(r,1e-7));
     re.fill(0);im.fill(0);
-    for(let i=0;i<fl;i++)re[i]=pre[f*st+i];
+    for(let i=0;i<win;i++)re[i]=pre[s+i]*cmpHamming[i];
     cmpFFT(re,im);
-    for(let j=0;j<CMP.NFILT;j++){
-      let s=0;
-      for(let b=0;b<bins;b++){const w=cmpFb[j*bins+b];if(w)s+=w*(re[b]*re[b]+im[b]*im[b])/CMP.NFFT}
-      fe[j]=Math.log(s===0?Number.EPSILON:s);
-    }
-    for(let k=1;k<CMP.NCEP;k++){let s=0;for(let n=0;n<CMP.NFILT;n++)s+=cmpDct[k*CMP.NFILT+n]*fe[n];F[f*D+k-1]=s}
+    let hf=0;const off=f*bins;
+    for(let b=0;b<bins;b++){const p=(re[b]*re[b]+im[b]*im[b])/nfft;psd[off+b]=p;if(b>=hfLo&&b<hfHi)hf+=p}
+    hfDb[f]=10*Math.log10(Math.max(hf,1e-12));
   }
+  const noiseDb=Math.max(-70,cmpPercentile(db,12)),refDb=cmpPercentile(db,90),snrDb=refDb-noiseDb;
+  if(refDb<-55||snrDb<6)return{tooQuiet:true,snrDb,clipRatio};
+  const thrHi=Math.max(noiseDb+12,refDb-22),thrLo=Math.max(noiseDb+7,refDb-28),hfNoise=cmpPercentile(hfDb,15);
+  let act=new Uint8Array(nf);
+  for(let f=0;f<nf;f++)if(db[f]>=thrHi)act[f]=1;
+  for(let i=0;i<nf;){
+    if(act[i]){
+      let j=i;while(j<nf&&act[j])j++;
+      if(j-i<=2){
+        let near=false;
+        for(let k=Math.max(0,i-5);k<i;k++)if(act[k])near=true;
+        for(let k=j;k<Math.min(nf,j+5);k++)if(act[k])near=true;
+        if(!near)for(let k=i;k<j;k++)act[k]=0;
+      }
+      i=j;
+    }else i++;
+  }
+  for(let pass=0;pass<3;pass++){
+    const nxt=new Uint8Array(act);
+    for(let f=0;f<nf;f++)if(!act[f]&&((f>0&&act[f-1])||(f+1<nf&&act[f+1]))){
+      if(db[f]>=thrLo||(hfDb[f]>=hfNoise+9&&zcr[f]>=0.12))nxt[f]=1;
+    }
+    act=nxt;
+  }
+  const actBase=new Uint8Array(act);
+  for(let f=0;f<nf;f++)if(!act[f]&&hfDb[f]>=hfNoise+11&&zcr[f]>=0.14){
+    for(let k=Math.max(0,f-10);k<Math.min(nf,f+11);k++)if(actBase[k]){act[f]=1;break}
+  }
+  const actIdx=[];for(let f=0;f<nf;f++)if(act[f])actIdx.push(f);
+  if(actIdx.length<4)return{tooQuiet:true,snrDb,clipRatio};
+  const actRms=new Float32Array(actIdx.length);for(let i=0;i<actIdx.length;i++)actRms[i]=rms[actIdx[i]];
+  const cap=cmpPercentile(actRms,96);let sq=0;
+  for(let i=0;i<actRms.length;i++){const v=Math.min(actRms[i],cap);sq+=v*v}
+  const rmsActive=Math.sqrt(sq/actRms.length),gain=CMP.TARGET_RMS/Math.max(rmsActive,1e-6),gainDb=20*Math.log10(gain),g2=gain*gain;
+  for(let i=0;i<psd.length;i++)psd[i]*=g2;
+  const nonIdx=[];for(let f=0;f<nf;f++)if(!act[f])nonIdx.push(f);
+  if(snrDb<38&&nonIdx.length>=5){
+    const nPsd=new Float32Array(bins),col=new Float32Array(nonIdx.length);
+    for(let b=0;b<bins;b++){
+      for(let i=0;i<nonIdx.length;i++)col[i]=psd[nonIdx[i]*bins+b];
+      col.sort();const mid=col.length>>1;nPsd[b]=col.length%2?col[mid]:0.5*(col[mid-1]+col[mid]);
+    }
+    for(let f=0;f<nf;f++){
+      const off=f*bins;
+      for(let b=0;b<bins;b++){
+        const p=psd[off+b],sn=Math.max(0,p/(nPsd[b]+1e-12)-1),wg=Math.max(0.18,sn/(sn+1));
+        psd[off+b]=p*wg;
+      }
+    }
+  }
+  const f0i=Math.max(0,actIdx[0]-4),f1i=Math.min(nf-1,actIdx[actIdx.length-1]+6),nt=f1i-f0i+1;
+  const psdTr=psd.subarray(f0i*bins,(f1i+1)*bins),actTr=act.subarray(f0i,f1i+1);
+  const dbAct=[],dbNorm=new Float32Array(nt);
+  for(let i=0;i<nt;i++){const d=20*Math.log10(Math.max(rms[f0i+i]*gain,1e-7));dbNorm[i]=d;if(actTr[i])dbAct.push(d)}
+  const envRef=dbAct.length?cmpPercentile(dbAct,95):-20,relE=new Float32Array(nt);
+  for(let i=0;i<nt;i++)relE[i]=Math.max(-2.5,Math.min(0.4,(dbNorm[i]-envRef)/15));
+  const pStart=f0i*step,pPad=win+400,pBuf=new Float32Array(nt*step+pPad);
+  for(let i=0;i<pBuf.length;i++)if(pStart+i<xp.length)pBuf[i]=xp[pStart+i]*gain;
+  const f0Tr=cmpExtractPitch(pBuf,nt,step);
+  const voiced=new Uint8Array(nt),vVals=[];
+  for(let i=0;i<nt;i++)if(f0Tr[i]>0&&actTr[i]){voiced[i]=1;vVals.push(f0Tr[i])}
+  let medF0=0;
+  if(vVals.length>=5){vVals.sort((u,v)=>u-v);const mid=vVals.length>>1;medF0=vVals.length%2?vVals[mid]:0.5*(vVals[mid-1]+vVals[mid])}
+  const relF0=new Float32Array(nt);
+  if(medF0>0)for(let i=0;i<nt;i++)if(voiced[i])relF0[i]=12*Math.log2(f0Tr[i]/medF0);
+  return{psd:psdTr,act:actTr,relE,relF0,voiced,medF0,gain,gainDb,snrDb,clipRatio,t0:f0i*step/CMP.SR,step,n:nt};
+}
+function cmpDeltas(M,nf,D,w=2){
+  const out=new Float32Array(nf*D);let den=0;for(let k=1;k<=w;k++)den+=2*k*k;
+  for(let t=0;t<nf;t++){
+    const o=t*D;
+    for(let k=1;k<=w;k++){
+      const hi=Math.min(nf-1,t+k)*D,lo=Math.max(0,t-k)*D;
+      for(let d=0;d<D;d++)out[o+d]+=k*(M[hi+d]-M[lo+d]);
+    }
+    for(let d=0;d<D;d++)out[o+d]/=den;
+  }
+  return out;
+}
+function cmpFeatures(a,alphaIdx,cv){
+  const fb=(cv?cmpFbsCv:cmpFbs)[alphaIdx],n=a.n,nf=CMP.NFILT,bins=CMP.NFFT/2+1,D=CMP.NCEP-1;
+  const E=new Float32Array(n*nf),actE=[];
+  for(let t=0;t<n;t++){
+    const po=t*bins,eo=t*nf;
+    for(let j=0;j<nf;j++){
+      let s=0;const fo=j*bins;
+      for(let b=0;b<bins;b++){const w=fb[fo+b];if(w)s+=w*a.psd[po+b]}
+      E[eo+j]=s;if(a.act[t])actE.push(s);
+    }
+  }
+  const peak=actE.length?cmpPercentile(actE,99):1,floor=Math.max(peak*1e-5,1e-12);
+  const cep=new Float32Array(n*D);
+  for(let t=0;t<n;t++){
+    const eo=t*nf,co=t*D;
+    for(let k=1;k<CMP.NCEP;k++){
+      let s=0;const dOff=k*nf;
+      for(let j=0;j<nf;j++)s+=cmpDct[dOff+j]*Math.log(Math.max(E[eo+j],floor));
+      cep[co+k-1]=s;
+    }
+  }
+  let ac=0;for(let t=0;t<n;t++)if(a.act[t])ac++;
   for(let k=0;k<D;k++){
-    let mean=0;for(let f=0;f<nf;f++)mean+=F[f*D+k];mean/=nf;
-    let v=0;for(let f=0;f<nf;f++){const d=F[f*D+k]-mean;v+=d*d}
-    const sd=Math.sqrt(v/nf)+1e-8;
-    for(let f=0;f<nf;f++)F[f*D+k]=(F[f*D+k]-mean)/sd;
+    let sum=0;for(let t=0;t<n;t++)if(ac>=3?a.act[t]:true)sum+=cep[t*D+k];
+    const mean=sum/(ac>=3?ac:n);
+    for(let t=0;t<n;t++)cep[t*D+k]-=mean;
   }
-  return{F,n:nf,D};
+  const D13=D+1,full=new Float32Array(n*D13);
+  for(let t=0;t<n;t++){for(let k=0;k<D;k++)full[t*D13+k]=cep[t*D+k];full[t*D13+D]=a.relE[t]}
+  const d1=cmpDeltas(full,n,D13,2),d2=cmpDeltas(d1,n,D13,2);
+  return{cep,d1,d2,n,D,D13};
 }
-function cmpDtw(A,B,band){
-  const D=A.D,n=A.n,m=B.n,W=m+1,acc=new Float64Array((n+1)*W).fill(Infinity);
-  acc[0]=0;
-  const R=band?0.25*Math.max(n,m)+2:Infinity;
-  for(let i=1;i<=n;i++){
-    const c=i*m/n,jlo=band?Math.max(1,Math.ceil(c-R)):1,jhi=band?Math.min(m,Math.floor(c+R)):m;
-    for(let j=jlo;j<=jhi;j++){
-      let s=0;
-      for(let k=0;k<D;k++){const d=A.F[(i-1)*D+k]-B.F[(j-1)*D+k];s+=d*d}
-      acc[i*W+j]=Math.sqrt(s)+Math.min(acc[(i-1)*W+j],acc[i*W+j-1],acc[(i-1)*W+j-1]);
+function cmpRefStd(feat,act,D,stride,floor){
+  const sd=new Float32Array(D);let cnt=0;for(let t=0;t<act.length;t++)if(act[t])cnt++;
+  const useAct=cnt>=3;
+  for(let k=0;k<D;k++){
+    let sum=0,n=0;
+    for(let t=0;t<act.length;t++)if(!useAct||act[t]){sum+=feat[t*stride+k];n++}
+    const mean=sum/Math.max(1,n);let v=0;
+    for(let t=0;t<act.length;t++)if(!useAct||act[t]){const d=feat[t*stride+k]-mean;v+=d*d}
+    sd[k]=Math.max(Math.sqrt(v/Math.max(1,n)),floor);
+  }
+  return sd;
+}
+function cmpD2S(d){return 100*Math.exp(-2.15*Math.pow(Math.max(0,d-0.03),1.35))}
+function cmpPearson(a,b){
+  const n=a.length;if(n<5)return 0;
+  let ma=0,mb=0;for(let i=0;i<n;i++){ma+=a[i];mb+=b[i]}ma/=n;mb/=n;
+  let num=0,da=0,db=0;
+  for(let i=0;i<n;i++){const xa=a[i]-ma,xb=b[i]-mb;num+=xa*xb;da+=xa*xa;db+=xb*xb}
+  return(da>1e-6&&db>1e-6)?num/Math.sqrt(da*db):0;
+}
+function cmpStd(a){
+  const n=a.length;if(n<2)return 0;
+  let m=0;for(let i=0;i<n;i++)m+=a[i];m/=n;
+  let v=0;for(let i=0;i<n;i++){const d=a[i]-m;v+=d*d}
+  return Math.sqrt(v/n);
+}
+function compareClips(rawA,rawB,rate,opts={}){
+  const maxDur=Math.max(rawA.length,rawB.length)/rate;
+  if(maxDur>30)return{tooLong:true};
+  const step=maxDur>22.5?320:(maxDur>15?240:CMP.BASE_STEP);
+  const a=cmpAnalyzeClip(rawA,rate,step),b=cmpAnalyzeClip(rawB,rate,step);
+  if(!a||!b)return null;
+  if(a.tooLong||b.tooLong)return{tooLong:true};
+  if(a.tooQuiet||b.tooQuiet)return{tooQuiet:true,snrDbA:a.snrDb,snrDbB:b.snrDb};
+  const cvMode=opts.crossVoice||'auto';
+  let alIdxA=3,alIdxB=3,cv=false;
+  if(cvMode!=='off'&&a.medF0>0&&b.medF0>0){
+    const semi=12*Math.log2(b.medF0/a.medF0);
+    if(Math.abs(semi)>=5||cvMode==='on'){
+      cv=true;
+      const rHalf=Math.max(0.90,Math.min(1.10,Math.pow(b.medF0/a.medF0,0.11)));
+      alIdxA=cmpSnapAlphaIdx(1/rHalf);alIdxB=cmpSnapAlphaIdx(rHalf);
     }
   }
-  return acc[n*W+m]/(n+m);
-}
-// a = sample audio, b = voice audio (Float32Array, same sample rate)
-function compareClips(a,b,rate,opts={}){
-  const prep=x=>{let p=0;for(let i=0;i<x.length;i++){const v=Math.abs(x[i]);if(v>p)p=v}
-    const y=new Float32Array(x.length),g=p||1;for(let i=0;i<x.length;i++)y[i]=x[i]/g;
-    return cmpTrim(cmpResample(y,rate))};
-  const xa=prep(a),xb=prep(b);
-  if(xa.length<CMP.WIN*2||xb.length<CMP.WIN*2)return null;
-  const fa=cmpFeatures(xa),fb=cmpFeatures(xb);
-  if(fa.n>CMP.MAXFR||fb.n>CMP.MAXFR)return{tooLong:true};
-  const ratio=xb.length/xa.length,band=opts.band!==false;
-  let dist=cmpDtw(fa,fb,band);
-  if(band)dist+=0.5*Math.max(0,Math.abs(Math.log(ratio))-0.405);
-  const score=100*Math.min(1,Math.max(0,1-dist/2.5));
-  return{dist,score,ratio,note:ratio>2?'much longer':ratio<0.5?'much shorter':''};
+  const fA=cmpFeatures(a,alIdxA,cv),fB=cmpFeatures(b,alIdxB,cv);
+  const D=12,DV=38,invSqrtDV=1/Math.sqrt(DV);
+  const sdC=cmpRefStd(fA.cep,a.act,D,D,0.7);
+  const sdD=cmpRefStd(fA.d1,a.act,D,fA.D13,0.22);
+  const sdDD=cmpRefStd(fA.d2,a.act,D,fA.D13,0.12);
+  const cw=cv?[1,1,1,1,0.95,0.88,0.78,0.65,0.45,0.30,0.20,0.15]:[1,1,1,1,1,0.95,0.90,0.82,0.68,0.55,0.42,0.32];
+  const buildVec=(f,act,relE)=>{
+    const n=f.n,V=new Float32Array(n*DV),norms=new Float32Array(n);
+    for(let t=0;t<n;t++){
+      const o=t*DV,co=t*D,do_=t*f.D13;let sq=0;
+      for(let k=0;k<D;k++){
+        const w=cw[k];
+        const v0=(f.cep[co+k]/sdC[k])*w;
+        const v1=(f.d1[do_+k]/sdD[k])*w*0.52;
+        const v2=(f.d2[do_+k]/sdDD[k])*w*0.28;
+        V[o+k]=v0;V[o+12+k]=v1;V[o+24+k]=v2;sq+=v0*v0+v1*v1+v2*v2;
+      }
+      const ve=relE[t]*0.45,vde=f.d1[do_+D]*0.40;
+      V[o+36]=ve;V[o+37]=vde;sq+=ve*ve+vde*vde;norms[t]=Math.sqrt(sq)+1e-6;
+    }
+    return{V,norms,n};
+  };
+  const VA=buildVec(fA,a.act,a.relE),VB=buildVec(fB,b.act,b.relE);
+  const n=VA.n,m=VB.n,W=m+1;
+  const localDist=(ii,jj)=>{
+    const oa=ii*DV,ob=jj*DV;let s2=0,dot=0;
+    for(let k=0;k<DV;k++){const x=VA.V[oa+k],y=VB.V[ob+k],df=x-y;s2+=df*df;dot+=x*y}
+    const euc=Math.sqrt(s2)*invSqrtDV,cos=1-dot/(VA.norms[ii]*VB.norms[jj]);
+    return 0.50*euc+0.50*cos;
+  };
+  const acc=new Float32Array((n+1)*W).fill(Infinity),bp=new Uint8Array((n+1)*W);
+  acc[0]=0;
+  const R=Math.max(16,Math.ceil(Math.max(0.35*Math.max(n,m),Math.abs(n-m)+12)));
+  for(let i=1;i<=n;i++){
+    const c=i*m/n,jlo=Math.max(1,Math.ceil(c-R)),jhi=Math.min(m,Math.floor(c+R)),row=i*W,prev=(i-1)*W;
+    for(let j=jlo;j<=jhi;j++){
+      const d=localDist(i-1,j-1);
+      const c1=acc[prev+j-1]+2*d,c2=acc[prev+j]+d+0.015,c3=acc[row+j-1]+d+0.015;
+      if(c1<=c2&&c1<=c3){acc[row+j]=c1;bp[row+j]=1}
+      else if(c2<=c3){acc[row+j]=c2;bp[row+j]=2}
+      else{acc[row+j]=c3;bp[row+j]=3}
+    }
+  }
+  if(!Number.isFinite(acc[n*W+m]))return null;
+  const pathA=[],pathB=[];let i=n,j=m;
+  while(i>0||j>0){
+    const pi=Math.max(0,i-1),pj=Math.max(0,j-1);pathA.push(pi);pathB.push(pj);
+    const cd=bp[i*W+j];
+    if(cd===1){i--;j--}else if(cd===2)i--;else if(cd===3)j--;else break;
+  }
+  pathA.reverse();pathB.reverse();
+  const aDists=[],eA=[],eB=[],pA=[],pB=[];let devSq=0;
+  const fSum=new Float32Array(m),fCnt=new Float32Array(m),fMapA=new Float32Array(m);
+  for(let k=0;k<pathA.length;k++){
+    const pi=pathA[k],pj=pathB[k],d=localDist(pi,pj);
+    fSum[pj]+=d;fMapA[pj]+=pi;fCnt[pj]++;
+    const dv=pi/Math.max(1,n-1)-pj/Math.max(1,m-1);devSq+=dv*dv;
+    if(a.act[pi]||b.act[pj]){aDists.push(d);eA.push(a.relE[pi]);eB.push(b.relE[pj])}
+    if(a.voiced[pi]&&b.voiced[pj]){pA.push(a.relF0[pi]);pB.push(b.relF0[pj])}
+  }
+  const meanD=aDists.length?aDists.reduce((u,v)=>u+v,0)/aDists.length:acc[n*W+m]/(n+m);
+  const p85D=aDists.length?cmpPercentile(aDists,85):meanD;
+  const rawDist=0.72*meanD+0.28*p85D,artic=cmpD2S(rawDist);
+  const rmsDev=Math.sqrt(devSq/Math.max(1,pathA.length));
+  const ratio=m/Math.max(1,n),durPen=Math.max(0,Math.abs(Math.log(ratio))-0.25);
+  const timing=Math.max(0,Math.min(100,100*(1-2.6*rmsDev-0.65*durPen)));
+  let maeE=0;for(let k=0;k<eA.length;k++)maeE+=Math.abs(eA[k]-eB[k]);maeE/=Math.max(1,eA.length);
+  const eCorr=(cmpStd(eA)>0.05&&cmpStd(eB)>0.05)?cmpPearson(eA,eB):0;
+  const stress=Math.max(0,Math.min(100,55*(0.5+0.5*eCorr)+45*Math.max(0,1-maeE/1.2)));
+  let pitch=null;
+  if(pA.length>=8){
+    let maeP=0;for(let k=0;k<pA.length;k++)maeP+=Math.abs(pA[k]-pB[k]);maeP/=pA.length;
+    const pMae=Math.max(0,1-maeP/6);
+    if(cmpStd(pA)>0.35&&cmpStd(pB)>0.35)pitch=Math.max(0,Math.min(100,50*(0.5+0.5*cmpPearson(pA,pB))+50*pMae));
+    else pitch=Math.max(0,Math.min(100,100*pMae));
+  }
+  const score=pitch!==null?(0.62*artic+0.14*timing+0.12*stress+0.12*pitch):(0.70*artic+0.16*timing+0.14*stress);
+  const fd=new Float32Array(m),mapA=new Float32Array(m);
+  for(let t=0;t<m;t++){const c=fCnt[t]||1;fd[t]=fSum[t]/c;mapA[t]=fMapA[t]/c}
+  const frameScores=new Float32Array(m);
+  for(let t=0;t<m;t++){
+    if(!b.act[t]){frameScores[t]=-1;continue}
+    let s=0,c=0;for(let k=Math.max(0,t-3);k<=Math.min(m-1,t+3);k++){s+=fd[k];c++}
+    frameScores[t]=cmpD2S(s/c);
+  }
+  const weak=[];
+  for(let jj=0;jj<m;){
+    if(b.act[jj]&&frameScores[jj]>=0&&frameScores[jj]<72){
+      let kk=jj;while(kk<m&&b.act[kk]&&frameScores[kk]>=0&&frameScores[kk]<75)kk++;
+      if(kk-jj>=5){
+        let sc=0;for(let u=jj;u<kk;u++)sc+=frameScores[u];sc/=(kk-jj);
+        const sIdx0=Math.max(0,Math.floor(mapA[jj])),sIdx1=Math.min(n-1,Math.ceil(mapA[kk-1]));
+        weak.push({
+          t0:b.t0+jj*step/CMP.SR,t1:b.t0+(kk*step+240)/CMP.SR,
+          s0:a.t0+sIdx0*step/CMP.SR,s1:a.t0+(sIdx1*step+240)/CMP.SR,
+          score:Math.round(sc)
+        });
+      }
+      jj=kk;
+    }else jj++;
+  }
+  weak.sort((u,v)=>u.score-v.score);
+  const edgeWin=Math.max(2,Math.floor(0.03*m));
+  let startAFirst=n,endALast=-1,startSpan=0,endSpan=0;
+  for(let k=0;k<pathA.length;k++)if(a.act[pathA[k]]){
+    if(pathB[k]<edgeWin){if(pathA[k]<startAFirst)startAFirst=pathA[k];startSpan++}
+    if(pathB[k]>=m-edgeWin){if(pathA[k]>endALast)endALast=pathA[k];endSpan++}
+  }
+  const minStall=Math.ceil(0.06*CMP.SR/step);
+  const omittedStart=startSpan>=minStall?{s0:a.t0+startAFirst*step/CMP.SR,s1:a.t0+(startAFirst+startSpan)*step/CMP.SR}:null;
+  const omittedEnd=endSpan>=minStall?{s0:a.t0+Math.max(0,endALast-endSpan+1)*step/CMP.SR,s1:a.t0+(endALast*step+CMP.WIN)/CMP.SR}:null;
+  return{
+    score,artic,timing,stress,pitch,dist:rawDist,ratio,
+    note:ratio>1.8?'much longer':ratio<0.55?'much shorter':'',
+    gainA:a.gain,gainB:b.gain,gainDbA:a.gainDb,gainDbB:b.gainDb,
+    snrDbA:a.snrDb,snrDbB:b.snrDb,clipA:a.clipRatio,clipB:b.clipRatio,
+    f0A:a.medF0,f0B:b.medF0,alA:CMP_ALPHAS[alIdxA],alB:CMP_ALPHAS[alIdxB],cv,
+    frameScores,t0B:b.t0,step,weak:weak.slice(0,3),omittedStart,omittedEnd
+  };
 }
 // ---- end compare engine ----
 
-// ---- Auto Compare: sample (top) vs voice (bottom), using the marked parts ----
-const vAuto=$('vAuto'),vScore=$('vScore');
-let autoCmp=true,cmpTimer=0;
-try{if(localStorage.getItem('vs-autocompare')==='0')autoCmp=false}catch(e){}
+// ---- Auto Compare, Breakdown Popover, Heatmap & Auto-Levelled A→B Playback ----
+const vAuto=$('vAuto'),vScore=$('vScore'),cmpBackdrop=$('cmpBackdrop'),cmpClose=$('cmpClose');
+const cmpBig=$('cmpBig'),cmpVerdict=$('cmpVerdict'),cmpBars=$('cmpBars'),cmpMeta=$('cmpMeta'),cmpChips=$('cmpChips');
+const cmpPlayAB=$('cmpPlayAB'),cmpHeat=$('cmpHeat'),cmpCv=$('cmpCv');
+let autoCmp=true,showHeat=true,cvMode='auto',cmpTimer=0,lastCmp=null,abCtx=null,abTimer=0;
+try{
+  if(localStorage.getItem('vs-autocompare')==='0')autoCmp=false;
+  if(localStorage.getItem('vs-cmp-heatmap')==='0')showHeat=false;
+  const savedCv=localStorage.getItem('vs-cmp-cv');if(savedCv==='auto'||savedCv==='on'||savedCv==='off')cvMode=savedCv;
+}catch(e){}
+const cvLabel=()=>'Voice: '+(cvMode==='auto'?'Auto':cvMode==='on'?'On':'Off');
 vAuto.setAttribute('aria-pressed',autoCmp);
+cmpHeat.setAttribute('aria-pressed',showHeat);
+cmpCv.textContent=cvLabel();
 vAuto.onclick=()=>{
   autoCmp=!autoCmp;vAuto.setAttribute('aria-pressed',autoCmp);
   try{localStorage.setItem('vs-autocompare',autoCmp?'1':'0')}catch(e){}
+  if(!autoCmp)closeCmpPanel();
   scheduleCompare();
+};
+cmpHeat.onclick=()=>{
+  showHeat=!showHeat;cmpHeat.setAttribute('aria-pressed',showHeat);
+  try{localStorage.setItem('vs-cmp-heatmap',showHeat?'1':'0')}catch(e){}
+};
+cmpCv.onclick=()=>{
+  cvMode=cvMode==='auto'?'on':cvMode==='on'?'off':'auto';
+  cmpCv.textContent=cvLabel();
+  try{localStorage.setItem('vs-cmp-cv',cvMode)}catch(e){}
+  runCompare();
+  if(!cmpBackdrop.hidden&&lastCmp&&lastCmp.score!=null)renderCmpPanel(lastCmp);
+};
+function openCmpPanel(){if(!lastCmp||lastCmp.score==null)return;renderCmpPanel(lastCmp);cmpBackdrop.hidden=false;vScore.setAttribute('aria-expanded','true')}
+function closeCmpPanel(){cmpBackdrop.hidden=true;vScore.setAttribute('aria-expanded','false')}
+vScore.onclick=()=>{if(cmpBackdrop.hidden)openCmpPanel();else closeCmpPanel()};
+cmpClose.onclick=closeCmpPanel;
+cmpBackdrop.addEventListener('click',e=>{if(e.target===cmpBackdrop)closeCmpPanel()});
+function renderCmpPanel(r){
+  const sc=Math.round(r.score),col=sc>=80?'#2dd4bf':sc>=60?'#fbbf24':'#f43f5e';
+  cmpBig.textContent=sc+'%';cmpBig.style.color=col;
+  cmpVerdict.textContent=sc>=88?'Great pronunciation':sc>=75?'Close match — polish details':sc>=55?'Noticeable differences':'Needs targeted practice';
+  const rows=[
+    ['Sounds',r.artic,'Formants & transitions'],
+    ['Timing',r.timing,r.ratio.toFixed(2)+'× speed'],
+    ['Stress',r.stress,'Syllable energy'],
+    ['Pitch',r.pitch,'Relative intonation']
+  ];
+  cmpBars.innerHTML=rows.map(([label,val,tip])=>{
+    const v=val==null?null:Math.round(val);
+    const c=v==null?'#2a3b43':v>=80?'#2dd4bf':v>=60?'#fbbf24':'#f43f5e';
+    return `<div class="cmp-row" title="${tip}"><span>${label}</span><div class="cmp-bar"><div class="cmp-fill" style="width:${v??0}%;background:${c}"></div></div><span>${v==null?'—':v}</span></div>`;
+  }).join('');
+  const fmtDb=v=>(v>=0?'+':'')+v.toFixed(1)+' dB';
+  const notes=[];
+  notes.push(`<strong>Auto-level:</strong> Sample ${fmtDb(r.gainDbA)} · Voice ${fmtDb(r.gainDbB)}`);
+  if(r.cv)notes.push(`<strong>Voice warp:</strong> ${r.alA.toFixed(2)} / ${r.alB.toFixed(2)} (${Math.round(r.f0A)} Hz ↔ ${Math.round(r.f0B)} Hz)`);
+  if(r.snrDbB<15)notes.push(`⚠ Noisy mic (${Math.round(r.snrDbB)} dB SNR) — results may dip slightly`);
+  if(r.clipB>0.005||r.clipA>0.005)notes.push(`⚠ Clipping detected — lower recording level slightly`);
+  cmpMeta.innerHTML=notes.join('<br>');
+  cmpChips.innerHTML='';
+  const addChip=(text,fn)=>{const b=document.createElement('button');b.type='button';b.className='cmp-chip';b.textContent=text;b.onclick=fn;cmpChips.appendChild(b)};
+  const sr=sRange(),vr=vRange();
+  if(r.omittedStart)addChip(`Check opening`,()=>{
+    sStartT=Math.max(0,sr.a+r.omittedStart.s0-0.02);sEndT=Math.min(sDur(),sr.a+r.omittedStart.s1+0.08);
+    sMarksChanged();closeCmpPanel();
+  });
+  if(r.omittedEnd)addChip(`Check ending`,()=>{
+    sStartT=Math.max(0,sr.a+r.omittedEnd.s0-0.08);sEndT=Math.min(sDur(),sr.a+r.omittedEnd.s1+0.03);
+    sMarksChanged();closeCmpPanel();
+  });
+  for(const w of r.weak){
+    addChip(`${w.t0.toFixed(2)}–${w.t1.toFixed(2)}s (${w.score}%)`,()=>{
+      sStartT=Math.max(0,sr.a+w.s0);sEndT=Math.min(sDur(),sr.a+w.s1);
+      vStartT=Math.max(0,vr.a+w.t0);vEndT=Math.min(vDur(),vr.a+w.t1);
+      sMarksChanged();vMarksChanged();closeCmpPanel();
+    });
+  }
+  cmpChips.hidden=cmpChips.children.length===0;
+}
+function stopAB(){
+  clearTimeout(abTimer);abTimer=0;
+  if(abCtx){abCtx.close().catch(()=>{});abCtx=null}
+  cmpPlayAB.textContent='Play A → B';cmpPlayAB.classList.remove('on');
+}
+cmpPlayAB.onclick=()=>{
+  if(abCtx){stopAB();return}
+  if(!sClip||!clips.length||!lastCmp||lastCmp.score==null)return;
+  sStop();stopPlay();
+  const seg=(clip,r)=>clip.subarray(Math.floor(r.a*RATE),Math.floor(r.b*RATE));
+  const aData=seg(sClip,sRange()),bData=seg(clips[0],vRange());
+  if(aData.length<100||bData.length<100)return;
+  const makeMatched=(src,gain)=>{
+    const buf=abCtx.createBuffer(1,src.length,RATE),ch=buf.getChannelData(0);
+    const g=Math.min(gain,15.85);
+    for(let i=0;i<src.length;i++){const x=src[i]*g;ch[i]=Math.abs(x)>0.92?Math.sign(x)*(0.92+0.07*Math.tanh((Math.abs(x)-0.92)/0.07)):x}
+    return buf;
+  };
+  abCtx=new(window.AudioContext||window.webkitAudioContext)();
+  const bufA=makeMatched(aData,lastCmp.gainA*1.25),bufB=makeMatched(bData,lastCmp.gainB*1.25);
+  const srcA=abCtx.createBufferSource(),srcB=abCtx.createBufferSource();
+  srcA.buffer=bufA;srcB.buffer=bufB;srcA.connect(abCtx.destination);srcB.connect(abCtx.destination);
+  const now=abCtx.currentTime+0.03,gap=0.22;
+  srcA.start(now);srcB.start(now+bufA.duration+gap);
+  cmpPlayAB.textContent='Stop A → B';cmpPlayAB.classList.add('on');
+  abTimer=setTimeout(stopAB,Math.ceil((bufA.duration+gap+bufB.duration+0.1)*1000));
 };
 function scheduleCompare(){clearTimeout(cmpTimer);cmpTimer=setTimeout(runCompare,150)}
 function runCompare(){
-  vScore.hidden=true;
-  if(!autoCmp||!sClip||!clips.length||recorder||sRec||busy||sBusy)return;
+  vScore.hidden=true;vScore.classList.remove('good','mid','low');lastCmp=null;
+  if(!autoCmp||!sClip||!clips.length||recorder||sRec||busy||sBusy){closeCmpPanel();return}
   const seg=(clip,r)=>clip.subarray(Math.floor(r.a*RATE),Math.floor(r.b*RATE));
   let res;
-  try{res=compareClips(seg(sClip,sRange()),seg(clips[0],vRange()),RATE)}catch(e){res=null}
-  if(!res)return;
-  vScore.textContent=res.tooLong?'Too long to compare':'Match '+Math.round(res.score)+(res.note?' · '+res.note:'');
+  try{res=compareClips(seg(sClip,sRange()),seg(clips[0],vRange()),RATE,{crossVoice:cvMode})}catch(e){res=null}
+  if(!res){closeCmpPanel();return}
+  lastCmp=res;
+  if(res.tooLong){vScore.textContent='Too long (>30s)';vScore.disabled=true;vScore.hidden=false;closeCmpPanel();return}
+  if(res.tooQuiet){vScore.textContent='No speech detected';vScore.disabled=true;vScore.hidden=false;closeCmpPanel();return}
+  const sc=Math.round(res.score),tier=sc>=80?'good':sc>=60?'mid':'low';
+  vScore.disabled=false;
+  vScore.classList.add(tier);
+  vScore.innerHTML=`<span class="vdot"></span>Match ${sc}${res.note?' · '+res.note:''} · ▾`;
   vScore.hidden=false;
 }
 
@@ -976,6 +1480,7 @@ const frameEl=$('practice');
 function showPractice(on){
   practiceOpen=on;
   if(on){
+    stopAB();closeCmpPanel();
     if(recorder&&recorder.state!=='inactive')recorder.stop();
     if(sRec&&sRec.state!=='inactive')sRec.stop();
     if(active&&!player.paused){player.pause();say('Paused.')}
