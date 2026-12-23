@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Voice Studio v5 Pro</title>
@@ -111,7 +111,33 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--wave)}
 .switch:hover{background:var(--wave);color:#06201d}
 #practice{position:fixed;left:0;top:env(safe-area-inset-top,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border:0;background:var(--page);z-index:10}
 #practice[hidden]{display:none}
-</style>
+
+  /* Global type scaling: 100% preserves original typography. */
+  .settings-gear{width:1.85rem;min-width:1.85rem;height:1.7rem;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:1.18rem;min-height:0;border-width:1px;border-radius:.4rem;color:var(--ink)}
+  .settings-overlay[hidden],.shortcuts-overlay[hidden]{display:none}
+  .settings-overlay,.shortcuts-overlay{position:fixed;inset:0;z-index:50;background:rgba(4,9,12,.72);display:flex;align-items:center;justify-content:center;padding:1rem}
+  .settings-card{width:min(100%,25rem);max-height:90vh;overflow:auto;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1rem;box-shadow:0 1rem 3rem #0009;color:var(--ink)}
+  .settings-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:1rem}
+  .settings-head h2{font-size:1.15rem;margin:0}
+  .settings-close{width:2rem;height:2rem;min-height:0;padding:0;font-size:1.4rem;line-height:1}
+  .settings-field{display:block;margin:.8rem 0;font-size:.9rem;font-weight:650}
+  .settings-field select,.font-number{margin-top:.35rem;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:.4rem;font:inherit;padding:.45rem;width:100%}
+  .font-controls{display:flex;align-items:center;gap:.65rem;margin-top:.5rem}
+  .font-controls input[type=range]{flex:1;min-width:0;accent-color:var(--wave)}
+  .font-controls .font-number{width:5.2rem;margin:0;text-align:right}
+  .settings-secondary{width:100%;margin-top:.8rem;border-color:var(--wave);color:var(--wave)}
+  .shortcut-list{display:grid;gap:.45rem}
+  .shortcut-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem;align-items:center;background:var(--panel);padding:.45rem;border-radius:.5rem}
+  .shortcut-item label{display:flex;align-items:center;gap:.45rem;min-width:0;font-size:.84rem}
+  .shortcut-item input[type=checkbox]{accent-color:var(--wave);width:1rem;height:1rem}
+  .shortcut-bind{width:auto;min-width:6.7rem;min-height:2.1rem;padding:.3rem .55rem;font-size:.76rem;border-width:1px}
+  .shortcut-bind.listening{outline:2px solid var(--wave);color:var(--wave)}
+  .shortcut-footer{display:flex;gap:.5rem;margin-top:.8rem}
+  .shortcut-footer button{min-height:2.2rem;font-size:.85rem}
+  .shortcut-help{font-size:.77rem;color:var(--dim);margin:.55rem 0}
+  .shortcut-notice{font-size:.8rem;color:var(--wave);min-height:1.2em;margin:.4rem 0 0}
+  @media(max-width:340px){.shortcut-item{grid-template-columns:1fr}.shortcut-bind{justify-self:start}}
+  </style>
 </head>
 <body>
 <main>
@@ -119,24 +145,45 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--wave)}
 <section class="sec">
 <div class="sec-header">
   <h2>Record Sample</h2>
-  <div class="hbtns"><button id="sKeyBtn" class="small-btn" aria-pressed="true">Ctrl+Shift+K</button><button id="sSpeed" class="small-btn" aria-label="Playback speed">1x</button><button id="sUseMic" class="small-btn" aria-pressed="false">Use Mic</button></div>
+  <div class="hbtns"><button id="sSpeed" class="small-btn" aria-label="Playback speed">1x</button><button id="settingsOpen" class="small-btn settings-gear" type="button" aria-label="Settings" title="Settings">⚙</button></div>
 </div>
 <div class="panel"><canvas id="sWave"></canvas></div>
 <div id="sTime" class="time">00:00.0</div><p id="sStatus" class="msg" role="status">Press Record to start.</p>
 <div class="sbtns"><button id="sRec">Record</button><button id="sPlay" disabled>Play/Pause</button><button id="sLoop" aria-pressed="false">Loop</button><button id="sClear" disabled>Clear</button></div>
 </section>
 <section class="sec">
-<div class="sec-header"><h2>Record Voice</h2><button id="vAuto" class="small-btn" aria-pressed="true">Auto Compare</button></div>
+<div class="sec-header"><h2>Record Voice</h2><div class="hbtns"><button id="vSpeed" class="small-btn" type="button" aria-label="Voice playback speed" title="Voice playback speed">1x</button><button id="vAuto" class="small-btn" aria-pressed="true">Auto Compare</button></div></div>
 <div class="panel"><canvas id="wave"></canvas><button id="vScore" class="vscore" type="button" hidden aria-expanded="false" aria-controls="cmpPanel"></button></div>
-<div id="time" class="time">00:00.0</div><p id="status" class="msg" role="status">Press Record or hit K to start.</p>
+<div id="time" class="time">00:00.0</div><p id="status" class="msg" role="status">Press Record to start.</p>
 <input type="range" id="seek" min="0" max="1" step="0.01" value="0" aria-label="Position" disabled>
 <div class="times"><span id="pos">00:00</span><span id="dur">00:00</span></div>
 <div class="sbtns"><button id="rec">Record</button><button id="play" disabled>Play/Pause</button><button id="loop" aria-pressed="false">Loop</button><button id="clear" disabled>Clear</button></div>
-<p class="keys">Voice: <kbd>K</kbd> Record · <kbd>J</kbd> Play/Pause · <kbd>L</kbd> Clear · <kbd>;</kbd> Loop<br>Sample: <kbd>I</kbd> Record · <kbd>U</kbd> Play/Pause · <kbd>O</kbd> Clear · <kbd>P</kbd> Loop</p>
+
 </section>
 <footer class="credit">Created by Azam | Built with Claude.ai</footer>
 </main>
-<div id="cmpBackdrop" class="cmp-backdrop" hidden>
+  <div id="settingsOverlay" class="settings-overlay" hidden>
+    <div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="settings-head"><h2 id="settingsTitle">Settings</h2><button id="settingsClose" class="settings-close" type="button" aria-label="Close settings">×</button></div>
+      <label class="settings-field" for="fontSlider">Font size (%)</label>
+      <div class="font-controls"><input id="fontSlider" type="range" min="60" max="200" step="1" value="100" aria-label="Font size percentage"><input id="fontNumber" class="font-number" type="number" min="60" max="200" step="1" value="100" aria-label="Font size percentage manual entry"></div>
+      <label class="settings-field" for="sampleSource">Sample Recording source:
+        <select id="sampleSource"><option value="system">System audio</option><option value="mic">Microphone</option></select>
+      </label>
+      <button id="editShortcuts" class="settings-secondary" type="button">Edit Shortcuts</button>
+      <button id="settingsOK" class="settings-secondary" type="button">OK</button>
+    </div>
+  </div>
+  <div id="shortcutsOverlay" class="shortcuts-overlay" hidden>
+    <div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+      <div class="settings-head"><h2 id="shortcutsTitle">Edit Shortcuts</h2><button id="shortcutsClose" class="settings-close" type="button" aria-label="Close shortcuts">×</button></div>
+      <p class="shortcut-help">Enable any shortcut separately. Select a key button to reassign it, then press the new shortcut. Press Esc to clear its binding.</p>
+      <div id="shortcutList" class="shortcut-list"></div>
+      <p id="shortcutNotice" class="shortcut-notice" aria-live="polite"></p>
+      <div class="shortcut-footer"><button id="clearAllShortcuts" type="button">Clear All Shortcuts</button><button id="shortcutsDone" type="button">Done</button></div>
+    </div>
+  </div>
+  <div id="cmpBackdrop" class="cmp-backdrop" hidden>
   <div id="cmpPanel" class="cmp-panel" role="dialog" aria-modal="true" aria-label="Pronunciation breakdown">
     <div class="cmp-head">
       <div class="cmp-head-left"><div id="cmpBig" class="cmp-big">--</div><div id="cmpVerdict" class="cmp-verdict"></div></div>
@@ -233,7 +280,33 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--wave)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
 .switch{width:auto;min-height:2.3rem;padding:.3rem .9rem;border-color:var(--wave);color:var(--wave)}
 .switch:hover{background:var(--wave);color:#06201d}
-&lt;/style&gt;
+
+  /* Global type scaling: 100% preserves original typography. */
+  .settings-gear{width:1.85rem;min-width:1.85rem;height:1.7rem;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:1.18rem;min-height:0;border-width:1px;border-radius:.4rem;color:var(--ink)}
+  .settings-overlay[hidden],.shortcuts-overlay[hidden]{display:none}
+  .settings-overlay,.shortcuts-overlay{position:fixed;inset:0;z-index:50;background:rgba(4,9,12,.72);display:flex;align-items:center;justify-content:center;padding:1rem}
+  .settings-card{width:min(100%,25rem);max-height:90vh;overflow:auto;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1rem;box-shadow:0 1rem 3rem #0009;color:var(--ink)}
+  .settings-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:1rem}
+  .settings-head h2{font-size:1.15rem;margin:0}
+  .settings-close{width:2rem;height:2rem;min-height:0;padding:0;font-size:1.4rem;line-height:1}
+  .settings-field{display:block;margin:.8rem 0;font-size:.9rem;font-weight:650}
+  .settings-field select,.font-number{margin-top:.35rem;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:.4rem;font:inherit;padding:.45rem;width:100%}
+  .font-controls{display:flex;align-items:center;gap:.65rem;margin-top:.5rem}
+  .font-controls input[type=range]{flex:1;min-width:0;accent-color:var(--wave)}
+  .font-controls .font-number{width:5.2rem;margin:0;text-align:right}
+  .settings-secondary{width:100%;margin-top:.8rem;border-color:var(--wave);color:var(--wave)}
+  .shortcut-list{display:grid;gap:.45rem}
+  .shortcut-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem;align-items:center;background:var(--panel);padding:.45rem;border-radius:.5rem}
+  .shortcut-item label{display:flex;align-items:center;gap:.45rem;min-width:0;font-size:.84rem}
+  .shortcut-item input[type=checkbox]{accent-color:var(--wave);width:1rem;height:1rem}
+  .shortcut-bind{width:auto;min-width:6.7rem;min-height:2.1rem;padding:.3rem .55rem;font-size:.76rem;border-width:1px}
+  .shortcut-bind.listening{outline:2px solid var(--wave);color:var(--wave)}
+  .shortcut-footer{display:flex;gap:.5rem;margin-top:.8rem}
+  .shortcut-footer button{min-height:2.2rem;font-size:.85rem}
+  .shortcut-help{font-size:.77rem;color:var(--dim);margin:.55rem 0}
+  .shortcut-notice{font-size:.8rem;color:var(--wave);min-height:1.2em;margin:.4rem 0 0}
+  @media(max-width:340px){.shortcut-item{grid-template-columns:1fr}.shortcut-bind{justify-self:start}}
+  &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
 &lt;main&gt;
@@ -241,7 +314,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--wave)}
 &lt;section class=&quot;sec&quot;&gt;
 &lt;div class=&quot;sec-header&quot;&gt;
   &lt;h2&gt;Recorder&lt;/h2&gt;
-  &lt;div class=&quot;hbtns&quot;&gt;&lt;button id=&quot;sSpeed&quot; class=&quot;small-btn&quot; aria-label=&quot;Playback speed&quot;&gt;1x&lt;/button&gt;&lt;button id=&quot;sUseMic&quot; class=&quot;small-btn&quot; aria-pressed=&quot;false&quot;&gt;Use Mic&lt;/button&gt;&lt;/div&gt;
+  &lt;div class=&quot;hbtns&quot;&gt;&lt;button id=&quot;sSpeed&quot; class=&quot;small-btn&quot; aria-label=&quot;Playback speed&quot;&gt;1x&lt;/button&gt;&lt;button id=&quot;settingsOpen&quot; class=&quot;small-btn settings-gear&quot; type=&quot;button&quot; aria-label=&quot;Settings&quot; title=&quot;Settings&quot;&gt;⚙&lt;/button&gt;&lt;/div&gt;
 &lt;/div&gt;
 &lt;div class=&quot;panel&quot;&gt;&lt;canvas id=&quot;sWave&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
 &lt;div id=&quot;sTime&quot; class=&quot;time&quot;&gt;00:00.0&lt;/div&gt;&lt;p id=&quot;sStatus&quot; class=&quot;msg&quot; role=&quot;status&quot;&gt;Press Record to start.&lt;/p&gt;
@@ -251,11 +324,57 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--wave)}
 &lt;/section&gt;
 &lt;footer class=&quot;credit&quot;&gt;Created by Azam | Built with Claude.ai&lt;/footer&gt;
 &lt;/main&gt;
-&lt;script&gt;
+  &lt;div id=&quot;settingsOverlay&quot; class=&quot;settings-overlay&quot; hidden&gt;
+    &lt;div class=&quot;settings-card&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-labelledby=&quot;settingsTitle&quot;&gt;
+      &lt;div class=&quot;settings-head&quot;&gt;&lt;h2 id=&quot;settingsTitle&quot;&gt;Settings&lt;/h2&gt;&lt;button id=&quot;settingsClose&quot; class=&quot;settings-close&quot; type=&quot;button&quot; aria-label=&quot;Close settings&quot;&gt;×&lt;/button&gt;&lt;/div&gt;
+      &lt;label class=&quot;settings-field&quot; for=&quot;fontSlider&quot;&gt;Font size (%)&lt;/label&gt;
+      &lt;div class=&quot;font-controls&quot;&gt;&lt;input id=&quot;fontSlider&quot; type=&quot;range&quot; min=&quot;60&quot; max=&quot;200&quot; step=&quot;1&quot; value=&quot;100&quot;&gt;&lt;input id=&quot;fontNumber&quot; class=&quot;font-number&quot; type=&quot;number&quot; min=&quot;60&quot; max=&quot;200&quot; step=&quot;1&quot; value=&quot;100&quot; aria-label=&quot;Font size percentage manual entry&quot;&gt;&lt;/div&gt;
+      &lt;label class=&quot;settings-field&quot; for=&quot;sampleSource&quot;&gt;Sample Recording source:
+        &lt;select id=&quot;sampleSource&quot;&gt;&lt;option value=&quot;system&quot;&gt;System audio&lt;/option&gt;&lt;option value=&quot;mic&quot;&gt;Microphone&lt;/option&gt;&lt;/select&gt;
+      &lt;/label&gt;
+      &lt;button id=&quot;settingsOK&quot; class=&quot;settings-secondary&quot; type=&quot;button&quot;&gt;OK&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;script&gt;
 const $=id=&gt;document.getElementById(id);
 const RATE=48000,sCv=$(&#x27;sWave&#x27;),sPlayer=new Audio();
 let sysStream=null,sClip=null,sUrl=&#x27;&#x27;,sRec=null,sStream=null,sCtx=null,sAn=null,sBegan=0,sActive=false,sSession=0,sBusy=false,sLoopOn=false,saving=false;
-let dirHandle=null;
+
+  // Settings are shared between Voice Studio and its embedded Practice Studio.
+  const getSetting=(key,fallback)=&gt;{try{return localStorage.getItem(key)??fallback}catch(e){return fallback}};
+  const saveSetting=(key,value)=&gt;{try{localStorage.setItem(key,String(value))}catch(e){}};
+  const clampFont=x=&gt;Math.min(200,Math.max(60,Math.round(Number(x)||100)));
+  function applyFont(value,persist=true){
+    const pct=clampFont(value);
+    const base=Math.max(10,Math.min(window.innerHeight*0.019,window.innerWidth*0.034,17));
+    document.documentElement.style.fontSize=(base*pct/100)+&#x27;px&#x27;;
+    $(&#x27;fontSlider&#x27;).value=pct;$(&#x27;fontNumber&#x27;).value=pct;
+    if(persist)saveSetting(&#x27;vs-font-percent&#x27;,pct);
+    if(typeof fit===&#x27;function&#x27;)requestAnimationFrame(fit);
+    return pct;
+  }
+  applyFont(getSetting(&#x27;vs-font-percent&#x27;,&#x27;100&#x27;),false);
+  window.addEventListener(&#x27;resize&#x27;,()=&gt;applyFont(getSetting(&#x27;vs-font-percent&#x27;,&#x27;100&#x27;),false));
+  $(&#x27;fontSlider&#x27;).addEventListener(&#x27;input&#x27;,e=&gt;applyFont(e.target.value));
+  $(&#x27;fontNumber&#x27;).addEventListener(&#x27;input&#x27;,e=&gt;{if(e.target.value!==&#x27;&#x27;)applyFont(e.target.value)});
+  $(&#x27;fontNumber&#x27;).addEventListener(&#x27;change&#x27;,e=&gt;applyFont(e.target.value));
+  $(&#x27;sampleSource&#x27;).value=getSetting(&#x27;vs-sample-source&#x27;,&#x27;system&#x27;)===&#x27;mic&#x27;?&#x27;mic&#x27;:&#x27;system&#x27;;
+  $(&#x27;sampleSource&#x27;).addEventListener(&#x27;change&#x27;,e=&gt;saveSetting(&#x27;vs-sample-source&#x27;,e.target.value));
+  const settingsOverlay=$(&#x27;settingsOverlay&#x27;);
+  const openSettings=()=&gt;{settingsOverlay.hidden=false;$(&#x27;settingsClose&#x27;).focus()};
+  const closeSettings=()=&gt;{settingsOverlay.hidden=true;$(&#x27;settingsOpen&#x27;).focus()};
+  $(&#x27;settingsOpen&#x27;).addEventListener(&#x27;click&#x27;,openSettings);
+  $(&#x27;settingsClose&#x27;).addEventListener(&#x27;click&#x27;,closeSettings);
+  $(&#x27;settingsOK&#x27;).addEventListener(&#x27;click&#x27;,closeSettings);
+  settingsOverlay.addEventListener(&#x27;click&#x27;,e=&gt;{if(e.target===settingsOverlay)closeSettings()});
+  document.addEventListener(&#x27;keydown&#x27;,e=&gt;{
+    if(e.key===&#x27;Escape&#x27;&amp;&amp;!settingsOverlay.hidden){e.preventDefault();closeSettings()}
+  });
+  window.addEventListener(&#x27;storage&#x27;,e=&gt;{
+    if(e.key===&#x27;vs-font-percent&#x27;)applyFont(e.newValue||&#x27;100&#x27;,false);
+    if(e.key===&#x27;vs-sample-source&#x27;)$(&#x27;sampleSource&#x27;).value=e.newValue===&#x27;mic&#x27;?&#x27;mic&#x27;:&#x27;system&#x27;;
+  });
+  let dirHandle=null;
 const HAS_DIR=typeof window.showDirectoryPicker===&#x27;function&#x27;,usedNums=new Set();
 const sSay=t=&gt;$(&#x27;sStatus&#x27;).textContent=t;
 function ui(){
@@ -265,7 +384,7 @@ function ui(){
   $(&#x27;sPlay&#x27;).disabled=on||sBusy||!sClip;
   $(&#x27;sPlay&#x27;).textContent=(sActive&amp;&amp;!sPlayer.paused)?&#x27;Pause&#x27;:&#x27;Play/Pause&#x27;;
   $(&#x27;sClear&#x27;).disabled=(!on&amp;&amp;!sBusy&amp;&amp;!sClip)||saving;
-  $(&#x27;sUseMic&#x27;).disabled=on||sBusy;
+  $(&#x27;sampleSource&#x27;).disabled=on||sBusy;
   $(&#x27;sSave&#x27;).disabled=on||sBusy||saving||!sClip;
 }
 function toWav(list){
@@ -308,14 +427,11 @@ function sLoad(){
   if(sClip){sUrl=URL.createObjectURL(toWav([sClip]));sPlayer.src=sUrl}
   else{sPlayer.removeAttribute(&#x27;src&#x27;);sPlayer.load()}
 }
-$(&#x27;sUseMic&#x27;).onclick=()=&gt;{
-  const wasPressed=$(&#x27;sUseMic&#x27;).getAttribute(&#x27;aria-pressed&#x27;)===&#x27;true&#x27;;
-  $(&#x27;sUseMic&#x27;).setAttribute(&#x27;aria-pressed&#x27;,!wasPressed);
-};
+
 $(&#x27;sRec&#x27;).onclick=async()=&gt;{
   if(sRec){sRec.stop();return}
   sStop();sBusy=true;const mine=sSession;ui();
-  const useMic=$(&#x27;sUseMic&#x27;).getAttribute(&#x27;aria-pressed&#x27;)===&#x27;true&#x27;;
+  const useMic=$(&#x27;sampleSource&#x27;).value===&#x27;mic&#x27;;
   sSay(useMic?&#x27;Waiting for the microphone…&#x27;:&#x27;Waiting for system audio sharing…&#x27;);
   try{
     let s;
@@ -536,7 +652,11 @@ $(&#x27;sSave&#x27;).onclick=async()=&gt;{
 
 ui();frame();
 
-// ---- Standby while Voice Studio is showing
+  window.syncSettings=()=&gt;{
+    applyFont(getSetting(&#x27;vs-font-percent&#x27;,&#x27;100&#x27;),false);
+    $(&#x27;sampleSource&#x27;).value=getSetting(&#x27;vs-sample-source&#x27;,&#x27;system&#x27;)===&#x27;mic&#x27;?&#x27;mic&#x27;:&#x27;system&#x27;;
+  };
+  // ---- Standby while Voice Studio is showing
 let standby=false;
 window.setStandby=on=&gt;{
   standby=on;
@@ -554,6 +674,14 @@ const $=id=>document.getElementById(id),rec=$('rec'),play=$('play'),clr=$('clear
 var practiceOpen=false;
 let began=0,ctx=null,an=null,loopOn=false,sLoopOn=false;
 const RATE=48000,player=new Audio();
+// Voice playback speed is independent of Sample playback speed.
+const VOICE_SPEEDS=[0.5,1,2];let voiceSpeedIndex=1;
+$('vSpeed').addEventListener('click',()=>{
+  voiceSpeedIndex=(voiceSpeedIndex+1)%VOICE_SPEEDS.length;
+  const speed=VOICE_SPEEDS[voiceSpeedIndex];
+  player.defaultPlaybackRate=speed;player.playbackRate=speed;
+  $('vSpeed').textContent=speed+'x';
+});
 let clips=[],url='',recorder=null,stream=null,active=false,session=0,busy=false;
 const say=t=>$('status').textContent=t;
 const count=()=>V_READY;
@@ -592,7 +720,7 @@ rec.onclick=async()=>{
   try{
     const s=await navigator.mediaDevices.getUserMedia({audio:{deviceId:'default'}}).catch(()=>navigator.mediaDevices.getUserMedia({audio:true}));
     if(mine!==session){s.getTracks().forEach(t=>t.stop());return}
-    if(practiceOpen){s.getTracks().forEach(t=>t.stop());busy=false;ui();say('Press Record or hit K to start.');return}
+    if(practiceOpen){s.getTracks().forEach(t=>t.stop());busy=false;ui();say('Press Record to start.');return}
     stream=s;
     ctx=new AudioContext();an=ctx.createAnalyser();ctx.createMediaStreamSource(s).connect(an);
     const r=new MediaRecorder(s),parts=[];
@@ -648,33 +776,123 @@ clr.onclick=()=>{
   if(recorder&&recorder.state!=='inactive')recorder.stop();
   recorder=null;busy=false;release();
   clips=[];load();vCropReset();scheduleCompare();
-  ui();say('All recordings deleted. Press Record or hit K to start.');
+  ui();say('All recordings deleted. Press Record to start.');
 };
 seek.oninput=()=>{player.currentTime=+seek.value};
-let sGlobalKey=true;
-$('sKeyBtn').onclick=()=>{sGlobalKey=!sGlobalKey;$('sKeyBtn').setAttribute('aria-pressed',sGlobalKey)};
-addEventListener('keydown',e=>{
-  if(practiceOpen)return;
-  if(sGlobalKey&&e.ctrlKey&&e.shiftKey&&!e.altKey&&!e.metaKey&&e.code==='KeyK'){
-    e.preventDefault();e.stopPropagation();
-    if(!e.repeat)$('sRec').click();
+
+  // Settings are shared between Voice Studio and its embedded Practice Studio.
+  const getSetting=(key,fallback)=>{try{return localStorage.getItem(key)??fallback}catch(e){return fallback}};
+  const saveSetting=(key,value)=>{try{localStorage.setItem(key,String(value))}catch(e){}};
+  const clampFont=x=>Math.min(200,Math.max(60,Math.round(Number(x)||100)));
+  function applyFont(value,persist=true){
+    const pct=clampFont(value);
+    const base=Math.max(10,Math.min(window.innerHeight*0.019,window.innerWidth*0.034,17));
+    document.documentElement.style.fontSize=(base*pct/100)+'px';
+    $('fontSlider').value=pct;$('fontNumber').value=pct;
+    if(persist)saveSetting('vs-font-percent',pct);
+    if(typeof fit==='function')requestAnimationFrame(fit);
+    return pct;
   }
-},true);
-document.onkeydown=e=>{
-  if(practiceOpen)return;
-  if(e.key==='Escape'&&!cmpBackdrop.hidden){closeCmpPanel();return}
-  if(e.target.tagName==='INPUT'&&e.target.type==='text')return;
-  if(e.ctrlKey||e.metaKey||e.altKey)return;
-  const k=e.key.toLowerCase();
-  if(k==='k'){if(!e.repeat)rec.click()}
-  else if(k==='j'){document.activeElement.blur();if(!e.repeat)play.click()}
-  else if(k==='l'){if(!e.repeat)clr.click()}
-  else if(k===';'){if(!e.repeat)loop.click()}
-  else if(k==='i'){if(!e.repeat)$('sRec').click()}
-  else if(k==='u'){document.activeElement.blur();if(!e.repeat)$('sPlay').click()}
-  else if(k==='o'){if(!e.repeat)$('sClear').click()}
-  else if(k==='p'){if(!e.repeat)$('sLoop').click()}
-};
+  applyFont(getSetting('vs-font-percent','100'),false);
+  window.addEventListener('resize',()=>applyFont(getSetting('vs-font-percent','100'),false));
+  $('fontSlider').addEventListener('input',e=>applyFont(e.target.value));
+  $('fontNumber').addEventListener('input',e=>{if(e.target.value!=='')applyFont(e.target.value)});
+  $('fontNumber').addEventListener('change',e=>applyFont(e.target.value));
+  $('sampleSource').value=getSetting('vs-sample-source','system')==='mic'?'mic':'system';
+  $('sampleSource').addEventListener('change',e=>saveSetting('vs-sample-source',e.target.value));
+  const settingsOverlay=$('settingsOverlay');
+  const openSettings=()=>{settingsOverlay.hidden=false;$('settingsClose').focus()};
+  const closeSettings=()=>{settingsOverlay.hidden=true;$('settingsOpen').focus()};
+  $('settingsOpen').addEventListener('click',openSettings);
+  $('settingsClose').addEventListener('click',closeSettings);
+  $('settingsOK').addEventListener('click',closeSettings);
+  settingsOverlay.addEventListener('click',e=>{if(e.target===settingsOverlay)closeSettings()});
+  // Each shortcut can be disabled and independently reassigned.
+  const shortcutDefaults=[
+    ['sampleGlobal','Sample: Record (alternate)','Ctrl+Shift+K','sRec'],
+    ['voiceRecord','Voice: Record','K','rec'],
+    ['voicePlay','Voice: Play / Pause','J','play'],
+    ['voiceClear','Voice: Clear','L','clear'],
+    ['voiceLoop','Voice: Loop',';','loop'],
+    ['sampleRecord','Sample: Record','I','sRec'],
+    ['samplePlay','Sample: Play / Pause','U','sPlay'],
+    ['sampleClear','Sample: Clear','O','sClear'],
+    ['sampleLoop','Sample: Loop','P','sLoop']
+  ];
+  function normalizeShortcut(s){return s.split('+').map(x=>x.trim()).filter(Boolean).join('+')}
+  function keyFromEvent(e){
+    let key=e.key;
+    if(['Control','Shift','Alt','Meta','AltGraph'].includes(key))return '';
+    if(key===' ')key='Space';
+    else if(key.length===1)key=key.toUpperCase();
+    const mods=[];
+    if(e.ctrlKey)mods.push('Ctrl');if(e.altKey)mods.push('Alt');if(e.shiftKey)mods.push('Shift');if(e.metaKey)mods.push('Meta');
+    return normalizeShortcut([...mods,key].join('+'));
+  }
+  const shortcutStoreKey='vs-shortcuts-v1';
+  const shortcutConfig=Object.fromEntries(shortcutDefaults.map(([id,label,key,target])=>[id,{label,key,target,enabled:true}]));
+  try{
+    const stored=JSON.parse(localStorage.getItem(shortcutStoreKey)||'{}');
+    for(const [id,v] of Object.entries(stored))if(shortcutConfig[id]){
+      if(typeof v.enabled==='boolean')shortcutConfig[id].enabled=v.enabled;
+      if(typeof v.key==='string'&&v.key.length<60)shortcutConfig[id].key=v.key;
+    }
+  }catch(e){}
+  const saveShortcuts=()=>saveSetting(shortcutStoreKey,JSON.stringify(Object.fromEntries(Object.entries(shortcutConfig).map(([id,v])=>[id,{key:v.key,enabled:v.enabled}]))));
+  const shortcutsOverlay=$('shortcutsOverlay'),shortcutList=$('shortcutList');
+  let listeningId=null;
+  const shortcutNotice=t=>$('shortcutNotice').textContent=t;
+  function renderShortcuts(){
+    shortcutList.replaceChildren();
+    for(const [id,conf] of Object.entries(shortcutConfig)){
+      const row=document.createElement('div');row.className='shortcut-item';
+      const label=document.createElement('label');
+      const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=conf.enabled;
+      checkbox.addEventListener('change',()=>{conf.enabled=checkbox.checked;saveShortcuts()});
+      const name=document.createElement('span');name.textContent=conf.label;
+      label.append(checkbox,name);
+      const bind=document.createElement('button');bind.type='button';bind.className='shortcut-bind';
+      bind.textContent=listeningId===id?'Press keys…':(conf.key||'Unassigned');
+      bind.classList.toggle('listening',listeningId===id);
+      bind.setAttribute('aria-label','Reassign '+conf.label+', currently '+(conf.key||'unassigned'));
+      bind.addEventListener('click',()=>{listeningId=id;shortcutNotice('Press a new shortcut, or Esc to clear it.');renderShortcuts();shortcutList.querySelector('.listening')?.focus()});
+      row.append(label,bind);shortcutList.append(row);
+    }
+  }
+  function openShortcuts(){settingsOverlay.hidden=true;shortcutsOverlay.hidden=false;listeningId=null;shortcutNotice('');renderShortcuts();$('shortcutsClose').focus()}
+  function closeShortcuts(){shortcutsOverlay.hidden=true;listeningId=null;settingsOverlay.hidden=false;renderShortcuts();$('editShortcuts').focus()}
+  $('editShortcuts').onclick=openShortcuts;
+  $('shortcutsClose').onclick=closeShortcuts;
+  $('shortcutsDone').onclick=closeShortcuts;
+  shortcutsOverlay.addEventListener('click',e=>{if(e.target===shortcutsOverlay)closeShortcuts()});
+  $('clearAllShortcuts').onclick=()=>{
+    for(const conf of Object.values(shortcutConfig)){conf.key='';conf.enabled=false}
+    listeningId=null;saveShortcuts();renderShortcuts();shortcutNotice('All shortcuts cleared. Use a key button to assign a new shortcut.');
+  };
+  document.addEventListener('keydown',e=>{
+    if(listeningId){
+      e.preventDefault();e.stopImmediatePropagation();
+      if(e.key==='Escape'){shortcutConfig[listeningId].key='';shortcutConfig[listeningId].enabled=false;listeningId=null;saveShortcuts();shortcutNotice('Shortcut cleared.');renderShortcuts();return}
+      const key=keyFromEvent(e);if(!key||e.repeat)return;
+      if(Object.entries(shortcutConfig).some(([id,v])=>id!==listeningId&&v.key===key)){
+        shortcutNotice('Already assigned. Choose a different shortcut.');return;
+      }
+      shortcutConfig[listeningId].key=key;shortcutConfig[listeningId].enabled=true;listeningId=null;saveShortcuts();renderShortcuts();shortcutNotice('Shortcut updated.');return;
+    }
+    if(e.key==='Escape'){
+      if(!shortcutsOverlay.hidden){e.preventDefault();closeShortcuts();return}
+      if(!settingsOverlay.hidden){e.preventDefault();closeSettings();return}
+    }
+    if(practiceOpen||!shortcutsOverlay.hidden||!settingsOverlay.hidden||!cmpBackdrop.hidden)return;
+    const tag=e.target?.tagName;
+    if(e.target?.isContentEditable||['INPUT','SELECT','TEXTAREA'].includes(tag))return;
+    if(e.repeat)return;
+    const pressed=keyFromEvent(e);
+    for(const conf of Object.values(shortcutConfig)){
+      if(conf.enabled&&conf.key&&conf.key===pressed){e.preventDefault();$(conf.target).click();return}
+    }
+  },true);
+
 const mmss=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
 function drawWave(c,data,live,heat){
   const w=c.width=c.clientWidth,h=c.height=c.clientHeight,g=c.getContext('2d');
@@ -729,7 +947,7 @@ function sUi(){
   $('sPlay').disabled=on||sBusy||!sClip;
   $('sPlay').textContent=(sActive&&!sPlayer.paused)?'Pause':'Play/Pause';
   $('sClear').disabled=!on&&!sBusy&&!sClip;
-  $('sUseMic').disabled=on||sBusy;
+  $('sampleSource').disabled=on||sBusy;
 }
 function sStop(){if(sActive){sActive=false;sPlayer.pause();sPlayer.currentTime=sRange().a}}
 function sRelease(){if(sCtx){sCtx.close();sCtx=sAn=null}if(sStream){if(sStream!==sysStream)sStream.getTracks().forEach(t=>t.stop());sStream=null}}
@@ -739,14 +957,11 @@ function sLoad(){
   if(sClip){sUrl=URL.createObjectURL(toWav([sClip]));sPlayer.src=sUrl}
   else{sPlayer.removeAttribute('src');sPlayer.load()}
 }
-$('sUseMic').onclick=()=>{
-  const wasPressed = $('sUseMic').getAttribute('aria-pressed') === 'true';
-  $('sUseMic').setAttribute('aria-pressed', !wasPressed);
-};
+
 $('sRec').onclick=async()=>{
   if(sRec){sRec.stop();return}
   stopAB();sStop();stopPlay();sBusy=true;const mine=sSession;ui();
-  const useMic = $('sUseMic').getAttribute('aria-pressed') === 'true';
+  const useMic = $('sampleSource').value === 'mic';
   sSay(useMic ? 'Waiting for the microphone…' : 'Waiting for system audio sharing…');
   try{
     let s;
@@ -1835,10 +2050,17 @@ $('sSpeed').onclick=()=>{
   sPlayer.defaultPlaybackRate=r;sPlayer.playbackRate=r;
   $('sSpeed').textContent=r+'x';
 };
-// ---- Switching between the two studios
+  window.addEventListener('storage',e=>{
+    if(e.key==='vs-font-percent')applyFont(e.newValue||'100',false);
+    if(e.key==='vs-sample-source')$('sampleSource').value=e.newValue==='mic'?'mic':'system';
+  });
+  // ---- Switching between the two studios
 const frameEl=$('practice');
 function showPractice(on){
-  practiceOpen=on;
+      practiceOpen=on;
+    applyFont(getSetting('vs-font-percent','100'),false);
+    $('sampleSource').value=getSetting('vs-sample-source','system')==='mic'?'mic':'system';
+    if(on&&frameEl.contentWindow?.syncSettings)frameEl.contentWindow.syncSettings();
   if(on){
     stopAB();closeCmpPanel();
     if(recorder&&recorder.state!=='inactive')recorder.stop();
